@@ -72,7 +72,7 @@ export function DetailActionRail({
         className={cn(
           "transition-[background-color,box-shadow,border-color] duration-300",
           pinned &&
-            "fixed inset-x-0 bottom-0 z-40 border-t border-cream/12 bg-background/92 px-4 py-3 shadow-[0_-24px_48px_-28px_rgba(0,0,0,0.95)] backdrop-blur-2xl pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 lg:px-8",
+            "glass-panel fixed inset-x-0 bottom-0 z-40 rounded-none border-x-0 border-b-0 px-4 py-3 shadow-[0_-24px_48px_-28px_rgba(0,0,0,0.95)] pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 lg:px-8",
         )}
       >
         <div

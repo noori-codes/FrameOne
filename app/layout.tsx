@@ -14,7 +14,7 @@ import "./globals.css";
  *
  * Type roles:
  * - marquee (Big Shoulders) — brand + hero titles (poster condensed)
- * - display (Fraunces) — section / page headlines (warm editorial)
+ * - display (Fraunces) — section / page headlines (editorial contrast on cool chrome)
  * - body (Source Sans 3) — UI copy
  */
 const marquee = Big_Shoulders({

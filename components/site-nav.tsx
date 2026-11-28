@@ -184,7 +184,7 @@ export function SiteNav({ user }: SiteNavProps) {
               className="absolute inset-0 bg-black/75 backdrop-blur-md"
               onClick={close}
             />
-            <div className="absolute inset-x-0 top-0 overflow-hidden rounded-b-3xl border-b border-cream/10 bg-[linear-gradient(180deg,rgba(20,18,16,0.98),rgba(9,8,7,0.96))] px-5 pb-7 pt-[env(safe-area-inset-top)] shadow-[0_32px_64px_-28px_rgba(0,0,0,0.95)]">
+            <div className="glass-panel absolute inset-x-0 top-0 overflow-hidden rounded-b-3xl px-5 pb-7 pt-[env(safe-area-inset-top)] shadow-[0_32px_64px_-28px_rgba(0,0,0,0.95)]">
               <div
                 aria-hidden
                 className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-amber/50 to-transparent"
@@ -265,8 +265,8 @@ export function SiteNav({ user }: SiteNavProps) {
           "site-header z-30 transition-[background-color,box-shadow,border-color,backdrop-filter] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]",
           onHome ? "fixed inset-x-0 top-0" : "sticky top-0",
           scrolled || !onHome
-            ? "border-b border-cream/8 bg-background/88 shadow-[0_18px_48px_-28px_rgba(0,0,0,0.9)] backdrop-blur-2xl"
-            : "border-b border-transparent bg-linear-to-b from-background/80 via-background/45 to-transparent backdrop-blur-md",
+            ? "glass-panel border-b border-cream/10 shadow-[0_18px_48px_-28px_rgba(0,0,0,0.9)]"
+            : "border-b border-transparent bg-linear-to-b from-background/70 via-background/35 to-transparent backdrop-blur-xl",
         )}
       >
         <div
@@ -299,7 +299,7 @@ export function SiteNav({ user }: SiteNavProps) {
               aria-label="Main navigation"
               className="flex items-center gap-1"
             >
-              <div className="flex items-center gap-0.5 rounded-full border border-cream/12 bg-black/35 p-1 shadow-[inset_0_1px_0_color-mix(in_srgb,white_8%,transparent)] backdrop-blur-xl">
+              <div className="glass-chip flex items-center gap-0.5 rounded-full p-1">
                 {browseLinks.map((link) => (
                   <Link
                     key={link.href}
@@ -342,9 +342,9 @@ export function SiteNav({ user }: SiteNavProps) {
               aria-label="Search movies"
               aria-current={pathname === "/search" ? "page" : undefined}
               className={cn(
-                "group inline-flex size-9 items-center justify-center rounded-full border border-cream/12 bg-black/35 text-cream/80 transition-[border-color,background-color,color,box-shadow] duration-300 hover:border-cream/25 hover:bg-cream/[0.08] hover:text-cream xl:h-9 xl:w-auto xl:gap-2 xl:px-3",
+                "glass-chip group inline-flex size-9 items-center justify-center rounded-full text-cream/80 transition-[border-color,background-color,color,box-shadow] duration-300 hover:border-cream/25 hover:bg-cream/[0.08] hover:text-cream xl:h-9 xl:w-auto xl:gap-2 xl:px-3",
                 pathname === "/search" &&
-                  "border-amber/25 bg-amber/10 text-amber shadow-[0_0_24px_-10px_color-mix(in_srgb,var(--amber)_50%,transparent)]",
+                  "border-amber/30 bg-amber/12 text-amber shadow-[0_0_24px_-12px_color-mix(in_srgb,var(--amber)_45%,transparent)]",
               )}
             >
               <Search className="size-4 shrink-0" strokeWidth={1.75} />

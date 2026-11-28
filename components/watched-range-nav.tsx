@@ -50,7 +50,7 @@ export function WatchedRangeNav({ active, sort }: WatchedRangeNavProps) {
   return (
     <nav
       aria-label="Diary range"
-      className="inline-flex flex-wrap gap-1 rounded-full border border-cream/10 bg-black/25 p-1 backdrop-blur-md"
+      className="glass-chip inline-flex flex-wrap gap-1 rounded-full p-1"
     >
       {RANGES.map((range) => {
         const isActive = range.id === active;

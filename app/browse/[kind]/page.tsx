@@ -24,7 +24,7 @@ function BrowseKindNav({ active }: { active: BrowseKind }) {
   return (
     <nav
       aria-label="Browse lists"
-      className="ml-auto flex flex-wrap items-center gap-0.5 rounded-full border border-cream/10 bg-cream/[0.035] p-1 shadow-[inset_0_1px_0_color-mix(in_srgb,white_6%,transparent)]"
+      className="glass-chip ml-auto flex flex-wrap items-center gap-0.5 rounded-full p-1"
     >
       {Object.entries(BROWSE_KINDS).map(([kind, browseKind]) => {
         const isActive = kind === active;

@@ -445,7 +445,7 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
               })}
             </div>
 
-            <div className="flex shrink-0 items-center gap-1 rounded-full border border-cream/14 bg-black/50 p-1.5 shadow-[0_12px_36px_-16px_rgba(0,0,0,0.9)] backdrop-blur-xl">
+            <div className="glass-chip flex shrink-0 items-center gap-1 rounded-full p-1.5 shadow-[0_12px_36px_-16px_rgba(0,0,0,0.9)]">
               <button
                 type="button"
                 aria-label={

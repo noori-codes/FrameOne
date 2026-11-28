@@ -35,7 +35,7 @@ export async function AuthShell({
         <AuthCinematicPanel scenes={scenes} />
         <div
           aria-hidden
-          className="absolute inset-0 bg-[linear-gradient(165deg,rgba(9,8,7,0.22)_0%,rgba(9,8,7,0.52)_48%,rgba(9,8,7,0.9)_100%)]"
+          className="absolute inset-0 bg-[linear-gradient(165deg,color-mix(in_srgb,var(--background)_22%,transparent)_0%,color-mix(in_srgb,var(--background)_52%,transparent)_48%,color-mix(in_srgb,var(--background)_92%,transparent)_100%)]"
         />
         <div
           aria-hidden
@@ -84,7 +84,7 @@ export async function AuthShell({
             <BrandLogo size="md" withWordmark priority />
           </Link>
 
-          <div className="auth-form-panel rounded-2xl border border-cream/10 bg-cream/[0.03] p-5 shadow-[0_30px_80px_-40px_rgba(0,0,0,0.85)] backdrop-blur-xl sm:p-7">
+          <div className="auth-form-panel glass-panel rounded-2xl p-5 sm:p-7">
             <div className="auth-form-line auth-form-line-1 mb-1 inline-flex items-center gap-2.5">
               <span className="h-px w-6 bg-amber/70" />
               <p className="text-[11px] tracking-[0.28em] text-amber/85 uppercase">

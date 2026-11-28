@@ -16,7 +16,7 @@ export function ListPageNav({ active }: ListPageNavProps) {
   return (
     <nav
       aria-label="Your lists"
-      className="inline-flex flex-wrap rounded-full border border-cream/12 bg-black/35 p-1 backdrop-blur-md"
+      className="glass-chip inline-flex flex-wrap rounded-full p-1"
     >
       {items.map((item) => (
         <Link

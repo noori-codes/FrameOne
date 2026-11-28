@@ -1,15 +1,19 @@
 @import "tailwindcss";
 
 :root {
-  /* Cinema palette — warm ink stage + tungsten gold accent */
-  --background: #090807;
-  --foreground: #f2ece3;
-  --cream: #f2ece3;
-  --amber: #f0b429;
-  --amber-dim: #c48a12;
-  --on-amber: #1a1408;
-  --stage: #141210;
-  --vignette: rgba(0, 0, 0, 0.65);
+  /* Cinema palette — cool graphite glass + crimson cue light.
+     Token names stay amber/cream for Tailwind; values are steel + red. */
+  --background: #0a0b0d;
+  --foreground: #e8eaef;
+  --cream: #e8eaef;
+  --amber: #e11d2e;
+  --amber-dim: #b91c1c;
+  --on-amber: #fafafa;
+  --stage: #14161b;
+  --vignette: rgba(0, 0, 0, 0.72);
+  --glass-fill: color-mix(in srgb, var(--stage) 55%, transparent);
+  --glass-border: color-mix(in srgb, var(--cream) 12%, transparent);
+  --glass-highlight: color-mix(in srgb, white 10%, transparent);
 }
 
 @theme inline {
@@ -19,7 +23,7 @@
   --color-amber: var(--amber);
   --color-stage: var(--stage);
   --font-sans: var(--font-body);
-  /* Warm editorial serif — section / page headlines */
+  /* Editorial serif — section / page headlines */
   --font-display: var(--font-display);
   /* Condensed poster face — brand + hero titles only */
   --font-marquee: var(--font-marquee);
@@ -68,10 +72,10 @@ button:disabled {
   cursor: not-allowed;
 }
 
-/* Site-wide scrollbars — thin, stage track + gold thumb */
+/* Site-wide scrollbars — thin, stage track + crimson thumb */
 * {
   scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--amber) 55%, transparent)
+  scrollbar-color: color-mix(in srgb, var(--amber) 50%, transparent)
     var(--stage);
 }
 
@@ -85,7 +89,7 @@ button:disabled {
 }
 
 *::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--amber) 45%, #3d2e0a);
+  background: color-mix(in srgb, var(--amber) 40%, #2a1216);
   border-radius: 999px;
   border: 2px solid var(--stage);
 }
@@ -108,6 +112,37 @@ button:disabled {
   display: none;
   width: 0;
   height: 0;
+}
+
+/* Gold PNG → cinema crimson (keeps dark plate; shifts warm metal to red). */
+.brand-mark {
+  filter: hue-rotate(-42deg) saturate(1.45) brightness(0.98) contrast(1.05);
+}
+
+/* Quiet smoked-glass chrome — header, tab bar, auth panels (not every card). */
+.glass-panel {
+  border: 1px solid var(--glass-border);
+  background: color-mix(in srgb, var(--background) 62%, transparent);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    0 18px 48px -28px rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(20px) saturate(1.15);
+  -webkit-backdrop-filter: blur(20px) saturate(1.15);
+}
+
+/* Header: a touch more frost so content softens behind the bar. */
+.site-header.glass-panel {
+  background: color-mix(in srgb, var(--background) 52%, transparent);
+  backdrop-filter: blur(28px) saturate(1.2);
+  -webkit-backdrop-filter: blur(28px) saturate(1.2);
+}
+
+.glass-chip {
+  border: 1px solid var(--glass-border);
+  background: color-mix(in srgb, black 38%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 8%, transparent);
+  backdrop-filter: blur(16px) saturate(1.1);
+  -webkit-backdrop-filter: blur(16px) saturate(1.1);
 }
 
 /* Soft film grain (CSS only — no image asset needed) */
@@ -149,11 +184,11 @@ button:disabled {
   background:
     radial-gradient(
       ellipse 80% 60% at 50% 45%,
-      color-mix(in srgb, var(--amber) 16%, transparent),
+      color-mix(in srgb, var(--amber) 12%, transparent),
       transparent 55%
     ),
-    rgba(0, 0, 0, 0.88);
-  backdrop-filter: blur(10px);
+    color-mix(in srgb, var(--background) 88%, transparent);
+  backdrop-filter: blur(14px) saturate(1.1);
   animation: trailerBackdropIn 0.28s ease-out both;
 }
 

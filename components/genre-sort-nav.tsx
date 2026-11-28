@@ -20,7 +20,7 @@ export function GenreSortNav({
     <nav
       aria-label="Sort genre results"
       className={cn(
-        "flex items-center gap-0.5 rounded-full border border-cream/10 bg-cream/[0.035] p-1 shadow-[inset_0_1px_0_color-mix(in_srgb,white_6%,transparent)]",
+        "glass-chip flex items-center gap-0.5 rounded-full p-1",
         className,
       )}
     >

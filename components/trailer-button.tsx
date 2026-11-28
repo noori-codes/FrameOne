@@ -139,7 +139,7 @@ export function TrailerButton({
                 aria-hidden
                 className="pointer-events-none absolute inset-0 rounded-[2rem] bg-[radial-gradient(ellipse_at_center,color-mix(in_srgb,var(--amber)_28%,transparent),transparent_65%)] blur-2xl"
               />
-              <div className="relative flex max-h-[calc(100dvh-1.5rem)] flex-col overflow-hidden rounded-2xl bg-black shadow-[0_32px_80px_-20px_rgba(0,0,0,0.9)] ring-1 ring-cream/20 sm:max-h-[calc(100dvh-2.5rem)]">
+              <div className="glass-panel relative flex max-h-[calc(100dvh-1.5rem)] flex-col overflow-hidden rounded-2xl bg-background/90 shadow-[0_32px_80px_-20px_rgba(0,0,0,0.9)] sm:max-h-[calc(100dvh-2.5rem)]">
                 <div className="flex shrink-0 items-center justify-between gap-3 border-b border-cream/10 bg-linear-to-r from-black via-stage/80 to-black px-3 py-2.5 sm:gap-4 sm:px-5 sm:py-3">
                   <div className="min-w-0">
                     <p className="text-[10px] font-semibold tracking-[0.22em] text-amber uppercase">

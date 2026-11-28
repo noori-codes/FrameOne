@@ -31,7 +31,7 @@ export function WatchedSortNav({
   return (
     <nav
       aria-label="Sort watched"
-      className="inline-flex flex-wrap gap-1 rounded-full border border-cream/10 bg-black/25 p-1 backdrop-blur-md"
+      className="glass-chip inline-flex flex-wrap gap-1 rounded-full p-1"
     >
       {SORTS.map((sort) => {
         const href = watchedListHref(sort.id, range);

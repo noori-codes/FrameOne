@@ -60,7 +60,7 @@ export function MobileTabBar() {
   return (
     <nav
       aria-label="Primary"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-cream/10 bg-background/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-2xl md:hidden"
+      className="glass-panel fixed inset-x-0 bottom-0 z-40 rounded-none border-x-0 border-b-0 pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       <ul className="grid grid-cols-5">
         {tabs.map((tab) => {

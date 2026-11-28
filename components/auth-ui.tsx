@@ -11,7 +11,7 @@ import {
 import { cn } from "@/lib/utils";
 
 export const authFieldClass =
-  "auth-field w-full rounded-xl border border-cream/12 bg-cream/[0.035] px-4 py-3.5 text-[15px] text-cream outline-none transition-[border-color,box-shadow,background-color] duration-300 placeholder:text-cream/22 focus:border-amber/55 focus:bg-cream/[0.055] focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--amber)_18%,transparent),0_12px_40px_-24px_color-mix(in_srgb,var(--amber)_45%,transparent)]";
+  "auth-field w-full rounded-xl border border-cream/12 bg-black/25 px-4 py-3.5 text-[15px] text-cream outline-none backdrop-blur-md transition-[border-color,box-shadow,background-color] duration-300 placeholder:text-cream/22 focus:border-amber/50 focus:bg-black/35 focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--amber)_16%,transparent),0_12px_40px_-24px_color-mix(in_srgb,var(--amber)_40%,transparent)]";
 
 type AuthFieldProps = ComponentProps<"input"> & {
   label: ReactNode;

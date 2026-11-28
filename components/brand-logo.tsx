@@ -16,8 +16,8 @@ type BrandLogoProps = {
 };
 
 /**
- * Site brand mark — charcoal + tungsten-gold F/aperture monogram.
- * Wordmark tracks `--amber`; PNG mark asset should match the gold accent.
+ * Site brand mark — graphite + crimson F/aperture monogram.
+ * Wordmark tracks `--amber` (cinema red). PNG was gold; filter retints to crimson.
  */
 export function BrandLogo({
   size = "sm",
@@ -35,7 +35,10 @@ export function BrandLogo({
         width={px}
         height={px}
         priority={priority}
-        className={cn("block shrink-0 rounded-sm object-cover", sizeClass)}
+        className={cn(
+          "brand-mark block shrink-0 rounded-sm object-cover",
+          sizeClass,
+        )}
       />
       {withWordmark ? (
         <span
