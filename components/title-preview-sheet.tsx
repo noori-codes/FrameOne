@@ -9,7 +9,6 @@ import {
   Plus,
   Quote,
   Star,
-  X,
 } from "lucide-react";
 import {
   useCallback,
@@ -18,6 +17,7 @@ import {
   useRef,
   useState,
   useTransition,
+  type PointerEvent as ReactPointerEvent,
 } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
@@ -26,6 +26,8 @@ import type { TitlePreviewPayload } from "@/lib/title-preview";
 import { LIST_WATCHLIST } from "@/lib/lists";
 import { mediaPath, posterUrl } from "@/lib/tmdb";
 import { cn } from "@/lib/utils";
+
+const DISMISS_DISTANCE = 140;
 
 export type TitlePreviewTarget = {
   id: number;
@@ -54,7 +56,18 @@ export function TitlePreviewSheet({
 }: TitlePreviewSheetProps) {
   const router = useRouter();
   const titleId = useId();
-  const closeRef = useRef<HTMLButtonElement>(null);
+  const handleRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const backdropRef = useRef<HTMLButtonElement>(null);
+  const dragSession = useRef<{
+    pointerId: number;
+    startY: number;
+    y: number;
+  } | null>(null);
+  const ignoreBackdropClick = useRef(false);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
   const [data, setData] = useState<TitlePreviewPayload | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -66,16 +79,137 @@ export function TitlePreviewSheet({
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") onCloseRef.current();
     };
     window.addEventListener("keydown", onKey);
-    const focusId = window.requestAnimationFrame(() => closeRef.current?.focus());
+    const focusId = window.requestAnimationFrame(() => handleRef.current?.focus());
     return () => {
       document.body.style.overflow = prev;
       window.removeEventListener("keydown", onKey);
       window.cancelAnimationFrame(focusId);
     };
-  }, [onClose]);
+  }, []);
+
+  function onHandlePointerDown(event: ReactPointerEvent<HTMLDivElement>) {
+    // Left button only — ignore right-click / middle-click.
+    if (event.button !== 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+
+    const handle = event.currentTarget;
+    const panel = panelRef.current;
+    const backdrop = backdropRef.current;
+    const startY = event.clientY;
+    const pointerId = event.pointerId;
+
+    dragSession.current = { pointerId, startY, y: 0 };
+
+    // CSS enter animation uses fill-mode:both and owns `transform`/`opacity`.
+    // Kill it so inline drag styles actually paint.
+    if (panel) {
+      panel.style.animation = "none";
+      panel.style.transition = "none";
+      panel.style.opacity = "1";
+      panel.style.transform = "translate3d(0, 0, 0)";
+    }
+    if (backdrop) {
+      backdrop.style.animation = "none";
+      backdrop.style.transition = "none";
+      backdrop.style.opacity = "1";
+      // Prevent the release-click on the dimmed layer from closing the sheet.
+      backdrop.style.pointerEvents = "none";
+    }
+
+    try {
+      handle.setPointerCapture(pointerId);
+    } catch {
+      // Older browsers / lost target — window listeners still cover us.
+    }
+
+    function onMove(ev: PointerEvent) {
+      if (ev.pointerId !== pointerId) return;
+      const session = dragSession.current;
+      if (!session) return;
+      const raw = Math.max(0, ev.clientY - startY);
+      const y = raw < 220 ? raw : 220 + (raw - 220) * 0.35;
+      session.y = y;
+      if (panel) panel.style.transform = `translate3d(0, ${y}px, 0)`;
+      if (backdrop) backdrop.style.opacity = String(Math.max(0.35, 1 - y / 500));
+    }
+
+    function teardown() {
+      handle.removeEventListener("pointermove", onMove);
+      handle.removeEventListener("pointerup", onUp);
+      handle.removeEventListener("pointercancel", onUp);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+      try {
+        if (handle.hasPointerCapture(pointerId)) {
+          handle.releasePointerCapture(pointerId);
+        }
+      } catch {
+        // ignore
+      }
+    }
+
+    function onUp(ev: PointerEvent) {
+      if (ev.pointerId !== pointerId) return;
+      teardown();
+
+      const y = dragSession.current?.y ?? 0;
+      dragSession.current = null;
+
+      if (backdrop) backdrop.style.pointerEvents = "";
+
+      // Block the synthetic click that browsers fire after a drag release.
+      ignoreBackdropClick.current = true;
+      window.setTimeout(() => {
+        ignoreBackdropClick.current = false;
+      }, 400);
+
+      if (y >= DISMISS_DISTANCE) {
+        if (panel) {
+          panel.style.transition =
+            "transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease-out";
+          panel.style.transform = `translate3d(0, ${window.innerHeight}px, 0)`;
+          panel.style.opacity = "0";
+        }
+        if (backdrop) {
+          backdrop.style.transition = "opacity 240ms ease-out";
+          backdrop.style.opacity = "0";
+        }
+        window.setTimeout(() => onCloseRef.current(), 300);
+        return;
+      }
+
+      // Not far enough — glide back to rest.
+      if (panel) {
+        panel.style.transition =
+          "transform 340ms cubic-bezier(0.22, 1, 0.36, 1)";
+        panel.style.transform = "translate3d(0, 0, 0)";
+      }
+      if (backdrop) {
+        backdrop.style.transition = "opacity 340ms ease-out";
+        backdrop.style.opacity = "1";
+      }
+      window.setTimeout(() => {
+        if (panel) {
+          panel.style.transition = "";
+          // Keep animation:none + resting transform so a second drag still works.
+          panel.style.transform = "translate3d(0, 0, 0)";
+        }
+        if (backdrop) backdrop.style.transition = "";
+      }, 360);
+    }
+
+    handle.addEventListener("pointermove", onMove, { passive: true });
+    handle.addEventListener("pointerup", onUp);
+    handle.addEventListener("pointercancel", onUp);
+    window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -151,16 +285,23 @@ export function TitlePreviewSheet({
       aria-labelledby={titleId}
     >
       <button
+        ref={backdropRef}
         type="button"
         tabIndex={-1}
         aria-label="Close preview"
         className="title-preview-backdrop absolute inset-0 bg-[color-mix(in_srgb,var(--background)_72%,transparent)] backdrop-blur-2xl"
-        onClick={onClose}
+        onClick={() => {
+          if (ignoreBackdropClick.current || dragSession.current) return;
+          onClose();
+        }}
       />
 
-      <div className="title-preview-panel relative z-10 flex max-h-[min(92dvh,920px)] w-full max-w-3xl flex-col overflow-hidden rounded-t-[1.75rem] border border-cream/12 bg-background shadow-[0_40px_100px_-36px_rgba(0,0,0,0.95)] sm:rounded-[1.75rem]">
+      <div
+        ref={panelRef}
+        className="title-preview-panel relative z-10 flex max-h-[min(92dvh,920px)] w-full max-w-3xl flex-col overflow-hidden rounded-t-[1.75rem] border border-cream/12 bg-background shadow-[0_40px_100px_-36px_rgba(0,0,0,0.95)] will-change-transform sm:rounded-[1.75rem]"
+      >
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-          {/* Hero is flush to the top; handle/close float over it */}
+          {/* Hero is flush to the top; drag handle floats over it */}
           <div className="relative">
             <div className="relative aspect-16/10 w-full overflow-hidden bg-stage sm:aspect-[2/1]">
               {playingTrailer && data?.trailerKey ? (
@@ -189,12 +330,10 @@ export function TitlePreviewSheet({
                       />
                     ) : null;
                   })()}
-                  {/* Top shade so handle + close stay readable */}
                   <div
                     aria-hidden
                     className="absolute inset-x-0 top-0 h-28 bg-linear-to-b from-black/65 via-black/25 to-transparent"
                   />
-                  {/* Long soft fade into panel background — no hard seam */}
                   <div
                     aria-hidden
                     className="absolute inset-x-0 bottom-0 h-[70%] bg-[linear-gradient(180deg,transparent_0%,color-mix(in_srgb,var(--background)_35%,transparent)_42%,color-mix(in_srgb,var(--background)_82%,transparent)_72%,var(--background)_100%)]"
@@ -203,22 +342,27 @@ export function TitlePreviewSheet({
               )}
             </div>
 
+            {/* Left-click + drag down on this bar to dismiss */}
             <div
-              aria-hidden
-              className="pointer-events-none absolute inset-x-0 top-0 z-20 flex justify-center pt-3.5"
+              ref={handleRef}
+              role="button"
+              tabIndex={0}
+              aria-label="Drag down to close"
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onClose();
+                }
+              }}
+              onPointerDown={onHandlePointerDown}
+              onContextMenu={(e) => e.preventDefault()}
+              className="absolute inset-x-0 top-0 z-30 flex h-20 cursor-grab touch-none select-none items-start justify-center pt-3.5 active:cursor-grabbing"
             >
-              <span className="h-1 w-10 rounded-full bg-cream/35 shadow-[0_1px_8px_rgba(0,0,0,0.45)]" />
+              <span
+                aria-hidden
+                className="h-1.5 w-11 rounded-full bg-cream/45 shadow-[0_1px_8px_rgba(0,0,0,0.45)]"
+              />
             </div>
-
-            <button
-              ref={closeRef}
-              type="button"
-              onClick={onClose}
-              aria-label="Close"
-              className="absolute top-3.5 right-3.5 z-30 inline-flex size-9 items-center justify-center rounded-full border border-cream/20 bg-black/55 text-cream/80 backdrop-blur-md transition-[border-color,background-color,color,transform] hover:border-cream/40 hover:bg-black/70 hover:text-cream active:scale-95"
-            >
-              <X className="size-4" strokeWidth={2} />
-            </button>
 
             {/* Overlap hero; top of this block is transparent so the fade continues */}
             <div className="relative -mt-24 bg-[linear-gradient(180deg,transparent_0%,var(--background)_56px)] px-5 pt-2 pb-8 sm:-mt-28 sm:px-8 sm:pb-10">
