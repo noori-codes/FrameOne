@@ -3,9 +3,11 @@
 import { Star } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import type { MouseEvent } from "react";
 import { useState } from "react";
 import { FavoriteHeart } from "@/components/favorite-heart";
 import { LinkPendingOverlay } from "@/components/link-pending-overlay";
+import { useTitlePreviewOptional } from "@/components/title-preview-provider";
 import { mediaPath, posterUrl, type MediaKind } from "@/lib/tmdb";
 import { cn } from "@/lib/utils";
 
@@ -54,11 +56,34 @@ export function MovieCard({
   const showImage = Boolean(src) && !failed;
   const rating =
     voteAverage != null && voteAverage > 0 ? voteAverage.toFixed(1) : null;
+  const preview = useTitlePreviewOptional();
+
+  function onCardClick(event: MouseEvent<HTMLAnchorElement>) {
+    if (!preview) return;
+    // Keep native new-tab / modified clicks as full-page navigation.
+    if (
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    ) {
+      return;
+    }
+    event.preventDefault();
+    preview.openPreview({
+      id,
+      mediaType,
+      title,
+      posterPath,
+    });
+  }
 
   return (
     <div className={cn("movie-card group relative block", className)}>
       <Link
         href={mediaPath(mediaType, id)}
+        onClick={onCardClick}
         className="block active:[&_.movie-card-frame]:scale-[0.985]"
       >
         <div className="movie-card-frame relative aspect-2/3 overflow-hidden rounded-xl bg-stage shadow-[0_10px_28px_-14px_rgba(0,0,0,0.7)] ring-1 ring-cream/10 transition-[transform,box-shadow,ring-color] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform group-hover:-translate-y-1.5 group-hover:shadow-[0_28px_50px_-18px_rgba(0,0,0,0.9),0_0_36px_-18px_color-mix(in_srgb,var(--amber)_35%,transparent)] group-hover:ring-amber/30 active:brightness-90">

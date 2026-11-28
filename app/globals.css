@@ -196,6 +196,34 @@ button:disabled {
   animation: trailerPanelIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes titlePreviewBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes titlePreviewPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.title-preview-backdrop {
+  animation: titlePreviewBackdropIn 0.28s ease-out both;
+}
+
+.title-preview-panel {
+  animation: titlePreviewPanelIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 /* Keep 16:9 video inside the viewport so the header never clips */
 .trailer-modal-video {
   width: min(100%, calc((100dvh - 5.5rem) * 16 / 9));
@@ -512,7 +540,9 @@ button:disabled {
 
 @media (prefers-reduced-motion: reduce) {
   .trailer-modal-backdrop,
-  .trailer-modal-panel {
+  .trailer-modal-panel,
+  .title-preview-backdrop,
+  .title-preview-panel {
     animation: none;
   }
 
