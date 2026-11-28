@@ -276,6 +276,11 @@ type CachedTmdbResponse = {
   body: string;
 };
 
+/** Redis envelope — Redis TTL is the stale window; freshUntil gates hot hits. */
+type RedisCachedTmdb = CachedTmdbResponse & {
+  freshUntil: number;
+};
+
 type MemoryCacheEntry = {
   value: CachedTmdbResponse;
   /** Fresh until this time — served without hitting network. */
@@ -291,6 +296,7 @@ const REDIS_COOLDOWN_MS = 60_000;
 const TMDB_FETCH_TIMEOUT_MS = 10_000;
 const MEMORY_CACHE_MAX = 250;
 const STALE_FALLBACK_MS = 24 * 60 * 60 * 1000;
+const STALE_FALLBACK_SEC = Math.ceil(STALE_FALLBACK_MS / 1000);
 
 const memoryCache = new Map<string, MemoryCacheEntry>();
 
@@ -336,7 +342,8 @@ function getTmdbCacheKey(url: string) {
   const cacheUrl = new URL(url);
   cacheUrl.searchParams.delete("api_key");
   const hash = createHash("sha256").update(cacheUrl.toString()).digest("hex");
-  return `frameone:tmdb:v1:${hash}`;
+  // v2: Redis stores freshUntil + 24h stale TTL (v1 hard-expired with revalidate).
+  return `frameone:tmdb:v2:${hash}`;
 }
 
 function responseFromCache(cached: CachedTmdbResponse) {
@@ -345,6 +352,24 @@ function responseFromCache(cached: CachedTmdbResponse) {
     statusText: cached.statusText,
     headers: { "Content-Type": "application/json" },
   });
+}
+
+/** Never persist empty list payloads — they poison Redis/memory after blips. */
+function isEmptyListPayload(body: string) {
+  try {
+    const data = JSON.parse(body) as { results?: unknown };
+    return Array.isArray(data.results) && data.results.length === 0;
+  } catch {
+    return false;
+  }
+}
+
+function toCachedPayload(entry: RedisCachedTmdb | CachedTmdbResponse) {
+  return {
+    status: entry.status,
+    statusText: entry.statusText,
+    body: entry.body,
+  } satisfies CachedTmdbResponse;
 }
 
 function memoryGet(cacheKey: string, { allowStale = false } = {}) {
@@ -361,15 +386,17 @@ function memorySet(
   cacheKey: string,
   value: CachedTmdbResponse,
   revalidate: number | false,
+  freshUntilMs?: number,
 ) {
   const ttlSec = revalidate === false ? 86_400 : Math.max(1, revalidate);
+  const freshUntil = freshUntilMs ?? Date.now() + ttlSec * 1000;
   if (memoryCache.size >= MEMORY_CACHE_MAX) {
     const oldest = memoryCache.keys().next().value;
     if (oldest) memoryCache.delete(oldest);
   }
   memoryCache.set(cacheKey, {
     value,
-    freshUntil: Date.now() + ttlSec * 1000,
+    freshUntil,
     staleUntil: Date.now() + Math.max(ttlSec * 1000, STALE_FALLBACK_MS),
   });
 }
@@ -379,26 +406,30 @@ function writeThroughCaches(
   cached: CachedTmdbResponse,
   revalidate: number | false,
 ) {
-  memorySet(cacheKey, cached, revalidate);
+  if (isEmptyListPayload(cached.body)) return;
+
+  const ttlSec = revalidate === false ? 86_400 : Math.max(1, revalidate);
+  const freshUntil = Date.now() + ttlSec * 1000;
+  memorySet(cacheKey, cached, revalidate, freshUntil);
 
   const redis = getRedisClient();
   if (!redis || revalidate === 0) return;
 
+  const envelope: RedisCachedTmdb = { ...cached, freshUntil };
+  // Keep Redis for the full stale window so cold instances can fall back.
+  const redisEx =
+    revalidate === false ? undefined : Math.max(ttlSec, STALE_FALLBACK_SEC);
+
   void redis
-    .set(
-      cacheKey,
-      cached,
-      revalidate === false ? {} : { ex: Math.max(1, revalidate) },
-    )
+    .set(cacheKey, envelope, redisEx == null ? {} : { ex: redisEx })
     .catch(() => {
-      // Non-blocking; Next + memory cache still serve the hot path.
+      // Non-blocking; memory cache still serves the hot path.
     });
 }
 
 /**
  * TMDB fetch with memory cache, Redis (circuit-breaker), and short retries.
- * Slow Upstash must not sit on the critical path; stale memory is preferred
- * over a hard failure when TMDB is unreachable.
+ * Fresh Redis hits skip the network; stale Redis is only used after TMDB fails.
  */
 async function tmdbFetch(
   url: string,
@@ -412,19 +443,31 @@ async function tmdbFetch(
     if (hot) return responseFromCache(hot);
   }
 
+  let redisStale: CachedTmdbResponse | null = null;
   const redis = getRedisClient();
   if (redis && revalidate !== 0 && redisReadsAllowed()) {
     try {
       const cached = await withTimeout(
-        redis.get<CachedTmdbResponse>(cacheKey),
+        redis.get<RedisCachedTmdb | CachedTmdbResponse>(cacheKey),
         REDIS_READ_TIMEOUT_MS,
       );
-      if (cached) {
+      if (cached?.body) {
         noteRedisSuccess();
-        memorySet(cacheKey, cached, revalidate);
-        return responseFromCache(cached);
+        const payload = toCachedPayload(cached);
+        const freshUntil =
+          "freshUntil" in cached && typeof cached.freshUntil === "number"
+            ? cached.freshUntil
+            : 0;
+        if (freshUntil > Date.now()) {
+          memorySet(cacheKey, payload, revalidate, freshUntil);
+          return responseFromCache(payload);
+        }
+        // Past fresh window — hold for network-failure fallback only.
+        redisStale = payload;
+        memorySet(cacheKey, payload, revalidate, Date.now() - 1);
+      } else {
+        noteRedisSuccess();
       }
-      noteRedisSuccess();
     } catch {
       noteRedisFailure();
     }
@@ -446,12 +489,18 @@ async function tmdbFetch(
       }
 
       if (revalidate !== 0 && res.ok) {
-        const cached: CachedTmdbResponse = {
-          status: res.status,
-          statusText: res.statusText,
-          body: await res.clone().text(),
-        };
-        writeThroughCaches(cacheKey, cached, revalidate);
+        const body = await res.clone().text();
+        if (!isEmptyListPayload(body)) {
+          writeThroughCaches(
+            cacheKey,
+            {
+              status: res.status,
+              statusText: res.statusText,
+              body,
+            },
+            revalidate,
+          );
+        }
       }
 
       return res;
@@ -464,9 +513,11 @@ async function tmdbFetch(
     }
   }
 
-  const stale = revalidate !== 0 ? memoryGet(cacheKey, { allowStale: true }) : null;
+  const staleMemory =
+    revalidate !== 0 ? memoryGet(cacheKey, { allowStale: true }) : null;
+  const stale = staleMemory ?? redisStale;
   if (stale) {
-    console.warn("TMDB unreachable; serving stale memory cache for", cacheKey);
+    console.warn("TMDB unreachable; serving stale cache for", cacheKey);
     return responseFromCache(stale);
   }
 
@@ -535,7 +586,7 @@ export async function getPopularMoviesPage(page = 1): Promise<PaginatedMovies> {
   url.searchParams.set("api_key", getApiKey());
   url.searchParams.set("page", String(page));
 
-  const res = await tmdbFetch(url.toString(), 3600);
+  const res = await tmdbFetch(url.toString(), 1800);
 
   if (!res.ok) {
     throw new Error(`TMDB error: ${res.status} ${res.statusText}`);
@@ -576,7 +627,7 @@ export async function getTrendingMovies(
   return (await getTrendingMoviesPage(window, page)).results;
 }
 
-/** Recently released movies, newest first. */
+/** Recently released movies, newest first. Throws on failure (callers settle). */
 export async function getLatestMovies(page = 1): Promise<TmdbMovie[]> {
   const url = new URL(`${getBaseUrl()}/discover/movie`);
   url.searchParams.set("api_key", getApiKey());
@@ -589,18 +640,13 @@ export async function getLatestMovies(page = 1): Promise<TmdbMovie[]> {
   url.searchParams.set("vote_count.gte", "10");
   url.searchParams.set("include_adult", "false");
 
-  try {
-    const res = await tmdbFetch(url.toString(), 3600);
+  const res = await tmdbFetch(url.toString(), 1800);
 
-    if (!res.ok) {
-      throw new Error(`TMDB error: ${res.status} ${res.statusText}`);
-    }
-
-    return toPaginated((await res.json()) as PaginatedMoviesResponse).results;
-  } catch (err) {
-    warnTmdb("Failed to load latest movies:", err);
-    return [];
+  if (!res.ok) {
+    throw new Error(`TMDB error: ${res.status} ${res.statusText}`);
   }
+
+  return toPaginated((await res.json()) as PaginatedMoviesResponse).results;
 }
 
 /**
@@ -614,7 +660,7 @@ export async function getTopRatedMoviesPage(
   url.searchParams.set("api_key", getApiKey());
   url.searchParams.set("page", String(page));
 
-  const res = await tmdbFetch(url.toString(), 3600);
+  const res = await tmdbFetch(url.toString(), 1800);
 
   if (!res.ok) {
     throw new Error(`TMDB error: ${res.status} ${res.statusText}`);
@@ -1380,26 +1426,22 @@ export function mediaPath(kind: MediaKind, id: number) {
  * TV shows trending today (or this week).
  * TMDB: GET /trending/tv/{day|week}
  */
+/** Throws on failure — home bundle uses allSettled, not empty stand-ins. */
 export async function getTrendingTvPage(
   window: "day" | "week" = "day",
   page = 1,
 ): Promise<PaginatedTv> {
-  try {
-    const url = new URL(`${getBaseUrl()}/trending/tv/${window}`);
-    url.searchParams.set("api_key", getApiKey());
-    url.searchParams.set("page", String(page));
+  const url = new URL(`${getBaseUrl()}/trending/tv/${window}`);
+  url.searchParams.set("api_key", getApiKey());
+  url.searchParams.set("page", String(page));
 
-    const res = await tmdbFetch(url.toString(), 1800);
+  const res = await tmdbFetch(url.toString(), 1800);
 
-    if (!res.ok) {
-      throw new Error(`TMDB error: ${res.status} ${res.statusText}`);
-    }
-
-    return toPaginatedTv((await res.json()) as PaginatedTvResponse);
-  } catch (err) {
-    warnTmdb(`Failed to load trending TV page ${page}:`, err);
-    return { ...EMPTY_TV_PAGE, page };
+  if (!res.ok) {
+    throw new Error(`TMDB error: ${res.status} ${res.statusText}`);
   }
+
+  return toPaginatedTv((await res.json()) as PaginatedTvResponse);
 }
 
 /** Single TV show by id. Returns null when TMDB says 404. */

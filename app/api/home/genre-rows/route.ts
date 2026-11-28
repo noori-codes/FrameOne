@@ -7,11 +7,10 @@ import {
 } from "@/lib/home-genres";
 import { getMoviesByGenre, mapPool } from "@/lib/tmdb";
 
-export const revalidate = 3600;
-
 /**
  * GET /api/home/genre-rows?wave=0
  * Deferred home genre carousels — one wave (4 rows) at a time.
+ * Empty / failed waves are never CDN-cached (avoids 30m poison).
  */
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -30,18 +29,42 @@ export async function GET(request: Request) {
     const rows = await mapPool(
       [...genres],
       GENRE_FETCH_CONCURRENCY,
-      async (genre) => ({
-        id: genre.id,
-        slug: genre.slug,
-        title: genre.title,
-        movies: await getMoviesByGenre(genre.id, 1)
-          .then((page) => page.results.slice(0, GENRE_HOME_ROW_SIZE))
-          .catch((err) => {
-            console.warn(`Home genre row ${genre.id} failed:`, err);
-            return [];
-          }),
-      }),
+      async (genre) => {
+        try {
+          const page = await getMoviesByGenre(genre.id, 1);
+          return {
+            id: genre.id,
+            slug: genre.slug,
+            title: genre.title,
+            movies: page.results.slice(0, GENRE_HOME_ROW_SIZE),
+          };
+        } catch (err) {
+          console.warn(`Home genre row ${genre.id} failed:`, err);
+          return {
+            id: genre.id,
+            slug: genre.slug,
+            title: genre.title,
+            movies: [] as Awaited<
+              ReturnType<typeof getMoviesByGenre>
+            >["results"],
+          };
+        }
+      },
     );
+
+    const filled = rows.filter((row) => row.movies.length > 0).length;
+    if (filled === 0) {
+      return NextResponse.json(
+        { error: "Genre rows unavailable" },
+        {
+          status: 503,
+          headers: { "Cache-Control": "no-store" },
+        },
+      );
+    }
+
+    // Only CDN-cache when most rows actually have posters.
+    const cacheable = filled >= Math.ceil(rows.length / 2);
 
     return NextResponse.json(
       {
@@ -51,7 +74,9 @@ export async function GET(request: Request) {
       },
       {
         headers: {
-          "Cache-Control": "public, s-maxage=1800, stale-while-revalidate=3600",
+          "Cache-Control": cacheable
+            ? "public, s-maxage=1800, stale-while-revalidate=3600"
+            : "private, no-store",
         },
       },
     );
@@ -59,7 +84,10 @@ export async function GET(request: Request) {
     console.error("Failed to load home genre rows:", error);
     return NextResponse.json(
       { error: "Failed to load genre rows" },
-      { status: 502 },
+      {
+        status: 502,
+        headers: { "Cache-Control": "no-store" },
+      },
     );
   }
 }

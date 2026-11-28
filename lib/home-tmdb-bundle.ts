@@ -33,13 +33,12 @@ const emptyTvPage: PaginatedTv = {
   totalResults: 0,
 };
 
+/** True when a core discovery pool landed — not just a lone soft leftover. */
 export function homeTmdbBundleHasContent(bundle: HomeTmdbBundle) {
   return (
-    bundle.latest.length > 0 ||
     bundle.trending.results.length > 0 ||
     bundle.popular.results.length > 0 ||
-    bundle.topRated.results.length > 0 ||
-    bundle.trendingTv.results.length > 0
+    bundle.topRated.results.length > 0
   );
 }
 

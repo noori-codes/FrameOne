@@ -16,8 +16,10 @@ import { getHomePersonalization } from "@/lib/home-personalization";
 import { getTasteRows } from "@/lib/taste-recommendations";
 import { tvShowAsMovie, type TmdbMovie } from "@/lib/tmdb";
 
-/** Public TMDB shells revalidate hourly; personalization stays request-scoped. */
-export const revalidate = 3600;
+/**
+ * Home is dynamic (auth/cookies for personalization). Shared TMDB data is
+ * cached in getHomeTmdbBundle / tmdbFetch — not via page-level ISR.
+ */
 
 async function HomeHero() {
   const { slides, preload780, preload1280 } = await getHomeHeroPayload();
