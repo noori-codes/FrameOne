@@ -289,7 +289,7 @@ export function TitlePreviewSheet({
         type="button"
         tabIndex={-1}
         aria-label="Close preview"
-        className="title-preview-backdrop absolute inset-0 bg-[color-mix(in_srgb,var(--background)_72%,transparent)] backdrop-blur-2xl"
+        className="title-preview-backdrop absolute inset-0 bg-[color-mix(in_srgb,var(--background)_55%,transparent)] backdrop-blur-[28px]"
         onClick={() => {
           if (ignoreBackdropClick.current || dragSession.current) return;
           onClose();
@@ -298,7 +298,7 @@ export function TitlePreviewSheet({
 
       <div
         ref={panelRef}
-        className="title-preview-panel relative z-10 flex max-h-[min(92dvh,920px)] w-full max-w-3xl flex-col overflow-hidden rounded-t-[1.75rem] border border-cream/12 bg-background shadow-[0_40px_100px_-36px_rgba(0,0,0,0.95)] will-change-transform sm:rounded-[1.75rem]"
+        className="title-preview-panel relative z-10 flex max-h-[min(92dvh,920px)] w-full max-w-3xl flex-col overflow-hidden rounded-t-[1.75rem] border border-cream/14 bg-stage/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),inset_0_0_0_1px_rgba(255,255,255,0.04),0_40px_100px_-36px_rgba(0,0,0,0.95)] backdrop-blur-2xl backdrop-saturate-150 will-change-transform sm:rounded-[1.75rem]"
       >
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           {/* Hero is flush to the top; drag handle floats over it */}
@@ -336,7 +336,7 @@ export function TitlePreviewSheet({
                   />
                   <div
                     aria-hidden
-                    className="absolute inset-x-0 bottom-0 h-[70%] bg-[linear-gradient(180deg,transparent_0%,color-mix(in_srgb,var(--background)_35%,transparent)_42%,color-mix(in_srgb,var(--background)_82%,transparent)_72%,var(--background)_100%)]"
+                    className="absolute inset-x-0 bottom-0 h-[70%] bg-[linear-gradient(180deg,transparent_0%,color-mix(in_srgb,var(--stage)_28%,transparent)_40%,color-mix(in_srgb,var(--stage)_62%,transparent)_72%,color-mix(in_srgb,var(--stage)_78%,transparent)_100%)]"
                   />
                 </>
               )}
@@ -365,7 +365,7 @@ export function TitlePreviewSheet({
             </div>
 
             {/* Overlap hero; top of this block is transparent so the fade continues */}
-            <div className="relative -mt-24 bg-[linear-gradient(180deg,transparent_0%,var(--background)_56px)] px-5 pt-2 pb-8 sm:-mt-28 sm:px-8 sm:pb-10">
+            <div className="relative -mt-24 bg-[linear-gradient(180deg,transparent_0%,color-mix(in_srgb,var(--stage)_55%,transparent)_56px)] px-5 pt-2 pb-8 sm:-mt-28 sm:px-8 sm:pb-10">
             {loading ? (
               <PreviewSkeleton />
             ) : error || !data ? (

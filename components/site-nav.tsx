@@ -262,23 +262,13 @@ export function SiteNav({ user }: SiteNavProps) {
     <>
       <header
         className={cn(
-          "site-header z-30 transition-[background-color,box-shadow,border-color,backdrop-filter] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]",
+          "site-header z-30 transition-[background-color,box-shadow,border-color,backdrop-filter] duration-300 ease-out",
           onHome ? "fixed inset-x-0 top-0" : "sticky top-0",
           scrolled || !onHome
-            ? "glass-panel border-b border-cream/10 shadow-[0_18px_48px_-28px_rgba(0,0,0,0.9)]"
-            : "border-b border-transparent bg-linear-to-b from-background/70 via-background/35 to-transparent backdrop-blur-xl",
+            ? "border-b border-cream/10 bg-background/92 shadow-[0_12px_40px_-24px_rgba(0,0,0,0.95)] backdrop-blur-2xl backdrop-saturate-150"
+            : "border-b border-transparent bg-background/0",
         )}
       >
-        <div
-          aria-hidden
-          className={cn(
-            "pointer-events-none absolute inset-x-0 bottom-0 h-px transition-opacity duration-500",
-            scrolled || !onHome ? "opacity-100" : "opacity-0",
-          )}
-        >
-          <div className="h-full w-full bg-linear-to-r from-transparent via-amber/45 to-transparent" />
-        </div>
-
         <div className="relative flex h-14 w-full items-center gap-3 px-5 sm:h-16 sm:gap-4 sm:px-6 lg:px-8 xl:px-10">
           <Link
             href="/"

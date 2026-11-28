@@ -31,7 +31,7 @@ async function HomeHero() {
           rel="preload"
           as="image"
           imageSrcSet={`${preload780} 780w, ${preload1280} 1280w`}
-          imageSizes="100vw"
+          imageSizes="(max-width: 768px) 100vw, 92vw"
           fetchPriority="high"
         />
       ) : null}

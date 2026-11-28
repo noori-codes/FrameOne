@@ -81,16 +81,18 @@ export function MovieRowSkeleton() {
 
 export function HomeHeroSkeleton() {
   return (
-    <section className="relative flex min-h-dvh w-full flex-col justify-end overflow-hidden">
-      <Skeleton className="absolute inset-0 rounded-none" />
-      <div className={cn("relative z-10 w-full pb-10", PAGE_GUTTER)}>
-        <Skeleton className="h-7 w-36 rounded-full" />
-        <Skeleton className="mt-5 h-20 w-full max-w-3xl rounded-sm sm:h-28" />
-        <Skeleton className="mt-5 h-4 w-full max-w-xl" />
-        <Skeleton className="mt-2 h-4 w-2/3 max-w-md" />
-        <div className="mt-8 flex gap-3">
-          <Skeleton className="h-12 w-36 rounded-full" />
-          <Skeleton className="h-12 w-28 rounded-full" />
+    <section className="w-full px-4 pt-[calc(3.5rem+0.75rem)] pb-4 sm:px-5 sm:pt-[calc(4rem+1rem)] sm:pb-5 lg:px-6 lg:pb-6">
+      <div className="relative flex min-h-[min(78dvh,820px)] flex-col justify-end overflow-hidden rounded-[1.5rem] bg-stage sm:rounded-[1.75rem]">
+        <Skeleton className="absolute inset-0 rounded-[inherit]" />
+        <div className="relative z-10 w-full px-5 pb-8 sm:px-8 sm:pb-10 lg:px-10">
+          <Skeleton className="h-7 w-36 rounded-full" />
+          <Skeleton className="mt-5 h-16 w-full max-w-2xl rounded-sm sm:h-24" />
+          <Skeleton className="mt-5 h-4 w-full max-w-xl" />
+          <Skeleton className="mt-2 h-4 w-2/3 max-w-md" />
+          <div className="mt-8 flex gap-3">
+            <Skeleton className="h-12 w-36 rounded-md" />
+            <Skeleton className="h-12 w-28 rounded-md" />
+          </div>
         </div>
       </div>
     </section>
