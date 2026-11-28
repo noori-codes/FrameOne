@@ -72,43 +72,13 @@ button:disabled {
   cursor: not-allowed;
 }
 
-/* Site-wide scrollbars — thin, stage track + crimson thumb */
+/* Hide scrollbars everywhere — scrolling still works via trackpad/wheel/touch. */
 * {
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--amber) 50%, transparent)
-    var(--stage);
-}
-
-*::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-*::-webkit-scrollbar-track {
-  background: var(--stage);
-}
-
-*::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--amber) 40%, #2a1216);
-  border-radius: 999px;
-  border: 2px solid var(--stage);
-}
-
-*::-webkit-scrollbar-thumb:hover {
-  background: var(--amber);
-}
-
-*::-webkit-scrollbar-corner {
-  background: var(--stage);
-}
-
-/* Horizontal poster strips — keep scroll, hide the bar (overrides * rules above). */
-.movie-row-scroller {
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
 
-.movie-row-scroller::-webkit-scrollbar {
+*::-webkit-scrollbar {
   display: none;
   width: 0;
   height: 0;

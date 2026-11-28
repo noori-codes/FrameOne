@@ -7,6 +7,8 @@ import {
   Loader2,
   Play,
   Plus,
+  Quote,
+  Star,
   X,
 } from "lucide-react";
 import {
@@ -22,7 +24,7 @@ import { useRouter } from "next/navigation";
 import { toggleList } from "@/app/actions/favorites";
 import type { TitlePreviewPayload } from "@/lib/title-preview";
 import { LIST_WATCHLIST } from "@/lib/lists";
-import { mediaPath } from "@/lib/tmdb";
+import { mediaPath, posterUrl } from "@/lib/tmdb";
 import { cn } from "@/lib/utils";
 
 export type TitlePreviewTarget = {
@@ -143,7 +145,7 @@ export function TitlePreviewSheet({
 
   const sheet = (
     <div
-      className="title-preview-root fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-5 md:p-8"
+      className="title-preview-root fixed inset-0 z-[110] flex items-end justify-center sm:items-center sm:p-5 md:p-8"
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
@@ -152,64 +154,74 @@ export function TitlePreviewSheet({
         type="button"
         tabIndex={-1}
         aria-label="Close preview"
-        className="title-preview-backdrop absolute inset-0 bg-[color-mix(in_srgb,var(--background)_55%,transparent)] backdrop-blur-xl"
+        className="title-preview-backdrop absolute inset-0 bg-[color-mix(in_srgb,var(--background)_72%,transparent)] backdrop-blur-2xl"
         onClick={onClose}
       />
 
-      <div className="title-preview-panel glass-panel relative z-10 flex max-h-[min(92dvh,920px)] w-full max-w-3xl flex-col overflow-hidden rounded-t-[1.75rem] border-cream/14 shadow-[0_40px_100px_-36px_rgba(0,0,0,0.95),0_0_0_1px_color-mix(in_srgb,var(--amber)_12%,transparent)] sm:rounded-[1.75rem]">
-        <div className="flex shrink-0 items-center justify-center pt-3 pb-1 sm:pt-3.5">
-          <span
-            aria-hidden
-            className="h-1 w-10 rounded-full bg-cream/25"
-          />
-        </div>
-
-        <button
-          ref={closeRef}
-          type="button"
-          onClick={onClose}
-          aria-label="Close"
-          className="absolute top-3.5 right-3.5 z-20 inline-flex size-9 items-center justify-center rounded-full border border-cream/15 bg-black/45 text-cream/75 backdrop-blur-md transition-[border-color,background-color,color,transform] hover:border-cream/35 hover:bg-black/60 hover:text-cream active:scale-95"
-        >
-          <X className="size-4" strokeWidth={2} />
-        </button>
-
+      <div className="title-preview-panel relative z-10 flex max-h-[min(92dvh,920px)] w-full max-w-3xl flex-col overflow-hidden rounded-t-[1.75rem] border border-cream/12 bg-background shadow-[0_40px_100px_-36px_rgba(0,0,0,0.95)] sm:rounded-[1.75rem]">
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-          {/* Hero */}
-          <div className="relative aspect-16/10 w-full overflow-hidden bg-stage sm:aspect-16/9">
-            {playingTrailer && data?.trailerKey ? (
-              <iframe
-                title={`${data.title} trailer`}
-                src={youtubeEmbedUrl(data.trailerKey)}
-                className="absolute inset-0 h-full w-full border-0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-              />
-            ) : (
-              <>
-                {(data?.backdropUrl || data?.posterUrl) && (
-                  <Image
-                    src={data.backdropUrl ?? data.posterUrl!}
-                    alt=""
-                    fill
-                    priority
-                    sizes="(max-width: 768px) 100vw, 768px"
-                    className="object-cover object-center"
+          {/* Hero is flush to the top; handle/close float over it */}
+          <div className="relative">
+            <div className="relative aspect-16/10 w-full overflow-hidden bg-stage sm:aspect-[2/1]">
+              {playingTrailer && data?.trailerKey ? (
+                <iframe
+                  title={`${data.title} trailer`}
+                  src={youtubeEmbedUrl(data.trailerKey)}
+                  className="absolute inset-0 h-full w-full border-0"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              ) : (
+                <>
+                  {(() => {
+                    const heroSrc =
+                      data?.backdropUrl ??
+                      data?.posterUrl ??
+                      posterUrl(target.posterPath ?? null, "w780");
+                    return heroSrc ? (
+                      <Image
+                        src={heroSrc}
+                        alt=""
+                        fill
+                        priority
+                        sizes="(max-width: 768px) 100vw, 768px"
+                        className="object-cover object-[center_20%]"
+                      />
+                    ) : null;
+                  })()}
+                  {/* Top shade so handle + close stay readable */}
+                  <div
+                    aria-hidden
+                    className="absolute inset-x-0 top-0 h-28 bg-linear-to-b from-black/65 via-black/25 to-transparent"
                   />
-                )}
-                <div
-                  aria-hidden
-                  className="absolute inset-0 bg-[linear-gradient(180deg,transparent_35%,color-mix(in_srgb,var(--background)_88%,transparent)_78%,var(--background)_100%)]"
-                />
-                <div
-                  aria-hidden
-                  className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_20%,color-mix(in_srgb,var(--amber)_14%,transparent),transparent_55%)]"
-                />
-              </>
-            )}
-          </div>
+                  {/* Long soft fade into panel background — no hard seam */}
+                  <div
+                    aria-hidden
+                    className="absolute inset-x-0 bottom-0 h-[70%] bg-[linear-gradient(180deg,transparent_0%,color-mix(in_srgb,var(--background)_35%,transparent)_42%,color-mix(in_srgb,var(--background)_82%,transparent)_72%,var(--background)_100%)]"
+                  />
+                </>
+              )}
+            </div>
 
-          <div className="relative -mt-16 px-5 pb-8 sm:-mt-20 sm:px-8 sm:pb-10">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 top-0 z-20 flex justify-center pt-3.5"
+            >
+              <span className="h-1 w-10 rounded-full bg-cream/35 shadow-[0_1px_8px_rgba(0,0,0,0.45)]" />
+            </div>
+
+            <button
+              ref={closeRef}
+              type="button"
+              onClick={onClose}
+              aria-label="Close"
+              className="absolute top-3.5 right-3.5 z-30 inline-flex size-9 items-center justify-center rounded-full border border-cream/20 bg-black/55 text-cream/80 backdrop-blur-md transition-[border-color,background-color,color,transform] hover:border-cream/40 hover:bg-black/70 hover:text-cream active:scale-95"
+            >
+              <X className="size-4" strokeWidth={2} />
+            </button>
+
+            {/* Overlap hero; top of this block is transparent so the fade continues */}
+            <div className="relative -mt-24 bg-[linear-gradient(180deg,transparent_0%,var(--background)_56px)] px-5 pt-2 pb-8 sm:-mt-28 sm:px-8 sm:pb-10">
             {loading ? (
               <PreviewSkeleton />
             ) : error || !data ? (
@@ -233,6 +245,11 @@ export function TitlePreviewSheet({
                 >
                   {data.title}
                 </h2>
+                {data.tagline ? (
+                  <p className="mt-2 max-w-xl text-sm italic text-cream/50 sm:text-[15px]">
+                    {data.tagline}
+                  </p>
+                ) : null}
 
                 <div className="mt-5 flex flex-wrap items-center gap-2.5">
                   {data.trailerKey ? (
@@ -295,12 +312,18 @@ export function TitlePreviewSheet({
                 </div>
 
                 {/* Meta + overview glass card */}
-                <div className="mt-6 grid gap-5 rounded-2xl border border-cream/10 bg-black/35 p-4 shadow-[inset_0_1px_0_color-mix(in_srgb,white_6%,transparent)] backdrop-blur-md sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] sm:gap-6 sm:p-5">
+                <div className="mt-6 grid gap-5 rounded-2xl border border-cream/10 bg-black/35 p-4 shadow-[inset_0_1px_0_color-mix(in_srgb,white_6%,transparent)] backdrop-blur-md sm:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] sm:gap-6 sm:p-5">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2 text-[13px]">
                       {data.matchPercent != null ? (
-                        <span className="font-semibold text-amber">
+                        <span className="inline-flex items-center gap-1 font-semibold text-amber">
+                          <Star className="size-3.5 fill-amber" aria-hidden />
                           {data.matchPercent}% Match
+                        </span>
+                      ) : null}
+                      {data.voteCount > 0 ? (
+                        <span className="text-cream/40">
+                          {data.voteCount.toLocaleString()} votes
                         </span>
                       ) : null}
                       {data.year ? (
@@ -313,38 +336,83 @@ export function TitlePreviewSheet({
                       ) : null}
                       {data.runtimeLabel ? (
                         <span className="rounded-md border border-cream/20 px-1.5 py-0.5 text-[11px] font-medium text-cream/70">
-                          {data.runtimeLabel}
+                          {data.mediaType === "tv"
+                            ? `${data.runtimeLabel}/ep`
+                            : data.runtimeLabel}
                         </span>
                       ) : null}
-                      {data.genres.slice(0, 2).map((genre) => (
-                        <span
-                          key={genre}
-                          className="rounded-md border border-cream/15 px-1.5 py-0.5 text-[11px] text-cream/55"
-                        >
-                          {genre}
-                        </span>
-                      ))}
                     </div>
                     {data.overview ? (
                       <p className="mt-3 text-sm leading-relaxed text-cream/72 sm:text-[15px]">
                         {data.overview}
                       </p>
                     ) : null}
+                    {data.keywords.length > 0 ? (
+                      <ul className="mt-3.5 flex flex-wrap gap-1.5">
+                        {data.keywords.map((keyword) => (
+                          <li
+                            key={keyword}
+                            className="rounded-full border border-cream/12 bg-cream/[0.03] px-2.5 py-0.5 text-[11px] text-cream/50"
+                          >
+                            {keyword}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
                   </div>
 
-                  <div className="min-w-0">
+                  <div className="min-w-0 space-y-3 text-[12px] leading-relaxed text-cream/55">
+                    {data.director ? (
+                      <p>
+                        <span className="text-cream/35">Director: </span>
+                        <span className="text-cream/75">{data.director}</span>
+                      </p>
+                    ) : null}
+                    {data.creators.length > 0 ? (
+                      <p>
+                        <span className="text-cream/35">Created by: </span>
+                        <span className="text-cream/75">
+                          {data.creators.join(", ")}
+                        </span>
+                      </p>
+                    ) : null}
                     {data.genres.length > 0 ? (
-                      <p className="text-[12px] leading-relaxed text-cream/45">
-                        <span className="text-cream/30">Genres: </span>
-                        {data.genres.join(", ")}
+                      <p>
+                        <span className="text-cream/35">Genres: </span>
+                        <span className="text-cream/75">
+                          {data.genres.join(", ")}
+                        </span>
+                      </p>
+                    ) : null}
+                    {data.language ? (
+                      <p>
+                        <span className="text-cream/35">Language: </span>
+                        <span className="text-cream/75">{data.language}</span>
+                      </p>
+                    ) : null}
+                    {data.status ? (
+                      <p>
+                        <span className="text-cream/35">Status: </span>
+                        <span className="text-cream/75">{data.status}</span>
+                      </p>
+                    ) : null}
+                    {data.seasonCount != null ? (
+                      <p>
+                        <span className="text-cream/35">Seasons: </span>
+                        <span className="text-cream/75">
+                          {data.seasonCount}
+                          {data.episodeCount != null
+                            ? ` · ${data.episodeCount} episodes`
+                            : ""}
+                        </span>
                       </p>
                     ) : null}
                     {data.cast.length > 0 ? (
-                      <div className="mt-4">
+                      <div className="pt-1">
                         <p className="text-[11px] font-semibold tracking-[0.18em] text-cream/40 uppercase">
                           Cast
                         </p>
-                        <ul className="mt-2.5 flex gap-2.5 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                        <ul className="mt-2.5 flex gap-2.5 overflow-x-auto pb-1">
                           {data.cast.map((person) => (
                             <li key={person.id} className="w-14 shrink-0">
                               <Link
@@ -378,6 +446,59 @@ export function TitlePreviewSheet({
                     ) : null}
                   </div>
                 </div>
+
+                {/* Reviews */}
+                {data.reviews.length > 0 ? (
+                  <section className="mt-8">
+                    <div className="flex items-end justify-between gap-3">
+                      <h3 className="font-display text-2xl tracking-tight text-cream">
+                        Reviews
+                      </h3>
+                      {data.reviewCount > data.reviews.length ? (
+                        <p className="text-xs tracking-wide text-cream/40">
+                          {data.reviewCount.toLocaleString()} on TMDB
+                        </p>
+                      ) : null}
+                    </div>
+                    <ul className="mt-4 space-y-3">
+                      {data.reviews.map((review) => (
+                        <li
+                          key={review.id}
+                          className="rounded-2xl border border-cream/10 bg-black/30 p-4 shadow-[inset_0_1px_0_color-mix(in_srgb,white_5%,transparent)]"
+                        >
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Quote
+                              className="size-3.5 text-amber/70"
+                              aria-hidden
+                            />
+                            <p className="text-sm font-medium text-cream/85">
+                              {review.author}
+                            </p>
+                            {review.rating != null ? (
+                              <span className="inline-flex items-center gap-1 rounded-full border border-amber/25 bg-amber/10 px-2 py-0.5 text-[11px] font-medium text-amber">
+                                <Star
+                                  className="size-3 fill-amber"
+                                  aria-hidden
+                                />
+                                {review.rating}/10
+                              </span>
+                            ) : null}
+                            {review.createdAt ? (
+                              <span className="text-[11px] text-cream/35">
+                                {review.createdAt}
+                              </span>
+                            ) : null}
+                          </div>
+                          <p className="mt-2.5 text-sm leading-relaxed text-cream/65">
+                            {review.content.length > 420
+                              ? `${review.content.slice(0, 420).trimEnd()}…`
+                              : review.content}
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                ) : null}
 
                 {/* Episodes (TV) */}
                 {data.episodes.length > 0 ? (
@@ -477,6 +598,7 @@ export function TitlePreviewSheet({
                 ) : null}
               </>
             )}
+            </div>
           </div>
         </div>
       </div>

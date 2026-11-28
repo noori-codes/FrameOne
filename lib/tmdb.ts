@@ -186,6 +186,26 @@ export type TmdbMovieDetails = TmdbMovie & {
     cast: TmdbCastMember[];
     crew: TmdbCrewMember[];
   };
+  reviews?: {
+    page?: number;
+    results?: TmdbReview[];
+    total_pages?: number;
+    total_results?: number;
+  };
+};
+
+export type TmdbReview = {
+  id: string;
+  author: string;
+  content: string;
+  created_at: string;
+  url: string;
+  author_details?: {
+    name?: string;
+    username?: string;
+    avatar_path?: string | null;
+    rating?: number | null;
+  };
 };
 
 export type MovieAppend =
@@ -193,7 +213,8 @@ export type MovieAppend =
   | "videos"
   | "images"
   | "keywords"
-  | "release_dates";
+  | "release_dates"
+  | "reviews";
 
 export type TmdbCastMember = {
   id: number;
@@ -1293,7 +1314,8 @@ export type TvAppend =
   | "images"
   | "keywords"
   | "content_ratings"
-  | "external_ids";
+  | "external_ids"
+  | "reviews";
 
 type TmdbContentRating = {
   iso_3166_1: string;
@@ -1372,6 +1394,12 @@ export type TmdbTvDetails = TmdbTvShow & {
     crew: TmdbCrewMember[];
   };
   external_ids?: { imdb_id?: string | null };
+  reviews?: {
+    page?: number;
+    results?: TmdbReview[];
+    total_pages?: number;
+    total_results?: number;
+  };
 };
 
 type PaginatedTvResponse = {
