@@ -4,17 +4,18 @@ import Link from "next/link";
 import {
   ArrowUpRight,
   Clock3,
-  Heart,
   Star,
 } from "lucide-react";
 import { notFound } from "next/navigation";
 import { auth } from "@/auth";
 import { DetailBackLink } from "@/components/detail-back-link";
+import { DetailBox } from "@/components/detail-box";
 import { FavoriteMetaForm } from "@/components/favorite-meta-form";
 import { DetailActionRail } from "@/components/detail-action-rail";
 import { MovieHeroActions } from "@/components/movie-hero-actions";
 import { WatchedDiaryForm } from "@/components/watched-diary-form";
 import { MovieRow } from "@/components/movie-row";
+import { TitleCastRail } from "@/components/title-cast-rail";
 import { TitleMedia } from "@/components/title-media";
 import { WhereToWatch } from "@/components/where-to-watch";
 import { prisma } from "@/lib/prisma";
@@ -30,11 +31,12 @@ import {
   getSimilarMovies,
   getWatchProviders,
   posterUrl,
-  profileUrl,
   type TmdbCrewMember,
 } from "@/lib/tmdb";
 import { getHomePersonalization } from "@/lib/home-personalization";
+import { DETAIL_INSET } from "@/lib/layout";
 import { getPreferredWatchRegion } from "@/lib/watch-region-server";
+import { cn } from "@/lib/utils";
 
 type MoviePageProps = {
   params: Promise<{ id: string }>;
@@ -87,7 +89,7 @@ function formatWatchedDate(iso: Date | string | null | undefined) {
   }).format(parsed);
 }
 
-function Fact({
+function FactRow({
   label,
   value,
 }: {
@@ -96,9 +98,11 @@ function Fact({
 }) {
   if (value == null || value === "") return null;
   return (
-    <div className="flex items-baseline justify-between gap-4 border-b border-cream/10 py-3 last:border-0">
-      <dt className="shrink-0 text-sm text-cream/45">{label}</dt>
-      <dd className="min-w-0 wrap-break-word text-right text-sm leading-relaxed text-cream/85">
+    <div className="flex items-baseline justify-between gap-4 border-b border-cream/8 py-2.5 last:border-0">
+      <dt className="shrink-0 text-[11px] tracking-wide text-cream/40 uppercase">
+        {label}
+      </dt>
+      <dd className="min-w-0 text-right text-sm leading-snug text-cream/85 wrap-break-word">
         {value}
       </dd>
     </div>
@@ -207,7 +211,7 @@ export default async function MoviePage({ params }: MoviePageProps) {
   const trailerKey = getMovieTrailerKeyFromVideos(movie.videos?.results);
   const clips = getMovieVideoClips(movie.videos?.results);
   const stills = getMovieStills(movie);
-  const keywords = getMovieKeywords(movie);
+  const keywords = getMovieKeywords(movie).slice(0, 12);
   const certification = getMovieCertification(movie, watchRegion);
 
   const poster = posterUrl(movie.poster_path, "w500");
@@ -226,8 +230,11 @@ export default async function MoviePage({ params }: MoviePageProps) {
         all.findIndex((other) => other.id === person.id) === index,
     )
     .slice(0, 4);
-  const cast = movie.credits?.cast.slice(0, 16) ?? [];
+  const cast = movie.credits?.cast.slice(0, 12) ?? [];
   const keyCrew = pickKeyCrew(movie.credits?.crew);
+  const crewForPanel = keyCrew
+    .filter(({ label }) => label !== "Director")
+    .slice(0, 5);
   const language =
     movie.spoken_languages?.find(
       (item) => item.iso_639_1 === movie.original_language,
@@ -246,194 +253,182 @@ export default async function MoviePage({ params }: MoviePageProps) {
 
   return (
     <main className="flex min-h-dvh flex-1 flex-col">
-      <section className="movie-detail-hero relative isolate flex flex-col overflow-hidden border-b border-cream/10">
-        {backdrop ? (
-          <Image
-            src={backdrop}
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-            className="pointer-events-none object-cover object-[center_28%]"
+      <div className={cn("w-full pt-3 pb-4 sm:pt-3.5 sm:pb-5 lg:pb-6", DETAIL_INSET)}>
+        <section className="movie-detail-hero relative isolate flex flex-col overflow-hidden rounded-[1.5rem] bg-stage shadow-[0_32px_80px_-40px_rgba(0,0,0,0.9)] ring-1 ring-cream/10 sm:rounded-[1.75rem]">
+          {backdrop ? (
+            <Image
+              src={backdrop}
+              alt=""
+              fill
+              priority
+              sizes="(max-width: 768px) 100vw, 92vw"
+              className="pointer-events-none object-cover object-[center_22%]"
+            />
+          ) : null}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 bg-background/10"
           />
-        ) : null}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,color-mix(in_srgb,var(--background)_96%,transparent)_0%,color-mix(in_srgb,var(--background)_72%,transparent)_48%,color-mix(in_srgb,var(--background)_24%,transparent)_100%)]"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(0deg,var(--background)_0%,color-mix(in_srgb,var(--background)_48%,transparent)_28%,transparent_72%)]"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,color-mix(in_srgb,var(--background)_42%,transparent)_0%,transparent_22%)]"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_82%_30%,color-mix(in_srgb,var(--amber)_14%,transparent),transparent_48%)]"
-        />
-        <div aria-hidden className="film-grain absolute inset-0 opacity-70" />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 bg-linear-to-t from-background via-background/50 to-transparent"
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 bg-linear-to-r from-background/92 via-background/45 to-transparent lg:via-background/28"
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_82%_36%,color-mix(in_srgb,var(--amber)_16%,transparent),transparent_46%)]"
+          />
+          <div aria-hidden className="film-grain absolute inset-0 opacity-60" />
 
-        <div className="relative mx-auto flex w-full flex-1 flex-col px-5 pb-6 pt-16 sm:px-8 sm:pb-10 sm:pt-20 lg:px-12 lg:pb-12 lg:pt-24 xl:px-16">
-          <DetailBackLink />
+          <div className="relative z-10 mx-auto flex w-full flex-1 flex-col px-5 pb-8 pt-5 sm:px-8 sm:pb-10 lg:px-10 lg:pb-12">
+            <DetailBackLink />
 
-          <div className="mt-auto grid grid-cols-1 items-end gap-7 pt-8 sm:gap-10 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-12 lg:pt-12 xl:grid-cols-[minmax(0,1fr)_320px]">
-            <div className="min-w-0 lg:pb-2">
-              <div className="relative mb-5 w-[5.5rem] sm:mb-6 sm:w-28 lg:hidden">
-                <div className="relative aspect-2/3 overflow-hidden rounded-lg bg-stage shadow-[0_20px_50px_-24px_rgba(0,0,0,0.95)] ring-1 ring-cream/20">
+            <div className="mt-auto grid grid-cols-1 items-end gap-7 pt-8 sm:gap-10 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_260px] lg:gap-12 lg:pt-12 xl:grid-cols-[minmax(0,1fr)_300px]">
+              <div className="min-w-0 lg:pb-1">
+                <div className="relative mb-5 w-[5.5rem] sm:mb-6 sm:w-28 lg:hidden">
+                  <div className="relative aspect-2/3 overflow-hidden rounded-xl bg-stage shadow-[0_20px_50px_-24px_rgba(0,0,0,0.95)] ring-1 ring-cream/15">
+                    {poster ? (
+                      <Image
+                        src={poster}
+                        alt={movie.title}
+                        fill
+                        sizes="112px"
+                        className="object-cover"
+                        priority
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center p-2 text-center font-display text-lg text-cream/45">
+                        {movie.title.slice(0, 1)}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <p className="hero-line hero-line-1 mb-4 inline-flex items-center gap-1.5 rounded-full bg-amber px-3 py-1 text-[10px] font-semibold tracking-[0.18em] text-(--on-amber) uppercase sm:mb-5 sm:text-[11px]">
+                  <Star className="size-3 fill-current" aria-hidden />
+                  Film
+                </p>
+
+                <h1 className="hero-line hero-line-2 max-w-[16ch] font-marquee text-[2.75rem] font-semibold leading-[0.9] tracking-[0.03em] wrap-break-word text-cream uppercase drop-shadow-[0_10px_40px_rgba(0,0,0,0.55)] sm:text-6xl md:text-7xl lg:text-[5.25rem]">
+                  {movie.title}
+                </h1>
+
+                {movie.tagline ? (
+                  <p className="hero-line hero-line-3 mt-2 max-w-xl text-sm leading-relaxed text-cream/60 italic sm:mt-3 sm:text-[15px]">
+                    “{movie.tagline}”
+                  </p>
+                ) : null}
+
+                <div className="hero-line hero-line-3 mt-4 flex flex-wrap items-center gap-2.5 text-sm text-cream/55 sm:mt-5">
+                  <span className="inline-flex items-center gap-1 rounded-md bg-amber px-2 py-0.5 text-[12px] font-semibold text-(--on-amber)">
+                    <Star className="size-3 fill-current" aria-hidden />
+                    {movie.vote_average.toFixed(1)}
+                  </span>
+                  {certification ? (
+                    <span className="rounded-md border border-cream/20 px-1.5 py-0.5 text-[11px] font-medium text-cream/70">
+                      {certification}
+                    </span>
+                  ) : null}
+                  {releaseYear ? (
+                    <span className="text-[13px] tracking-wide">{releaseYear}</span>
+                  ) : null}
+                  {runtime ? (
+                    <span className="inline-flex items-center gap-1.5 text-[13px] tracking-wide">
+                      <Clock3 className="size-3.5 text-cream/45" aria-hidden />
+                      {runtime}
+                    </span>
+                  ) : null}
+                </div>
+
+                {movie.genres.length > 0 ? (
+                  <div className="hero-line hero-line-4 mt-3 flex flex-wrap gap-2 sm:mt-4">
+                    {movie.genres.map((genre) => (
+                      <Link
+                        key={genre.id}
+                        href={`/genres/${genre.id}`}
+                        className="inline-flex min-h-8 items-center rounded-full border border-cream/15 bg-black/25 px-3 text-xs text-cream/75 backdrop-blur-md transition-[border-color,color,background-color] hover:border-amber/40 hover:bg-amber/10 hover:text-amber sm:min-h-9 sm:text-sm"
+                      >
+                        {genre.name}
+                      </Link>
+                    ))}
+                  </div>
+                ) : null}
+
+                {movie.overview ? (
+                  <p className="hero-line hero-line-4 mt-4 line-clamp-3 max-w-xl text-[15px] leading-relaxed text-cream/75 sm:mt-5 sm:text-base sm:leading-7">
+                    {movie.overview}
+                  </p>
+                ) : null}
+
+                <div className="hero-line hero-line-5 mt-6 sm:mt-7">
+                  <DetailActionRail label={`${movie.title} actions`}>
+                    <MovieHeroActions
+                      movieId={movie.id}
+                      title={movie.title}
+                      posterPath={movie.poster_path}
+                      trailerKey={trailerKey}
+                      watchOffer={watchOffer}
+                      initialFavorite={Boolean(favorite)}
+                      initialWatchlist={Boolean(watchlistItem)}
+                      initialWatched={Boolean(watchedItem)}
+                      signedIn={signedIn}
+                    />
+                  </DetailActionRail>
+                </div>
+              </div>
+
+              <div className="relative hidden lg:block">
+                <div className="relative aspect-2/3 w-full overflow-hidden rounded-2xl bg-stage shadow-[0_36px_90px_-28px_rgba(0,0,0,0.95)] ring-1 ring-cream/15">
                   {poster ? (
                     <Image
                       src={poster}
                       alt={movie.title}
                       fill
-                      sizes="112px"
+                      sizes="300px"
                       className="object-cover"
                       priority
                     />
                   ) : (
-                    <div className="flex h-full items-center justify-center p-2 text-center font-display text-lg text-cream/45">
-                      {movie.title.slice(0, 1)}
+                    <div className="flex h-full items-center justify-center p-5 text-center font-display text-3xl text-cream/45">
+                      {movie.title}
                     </div>
                   )}
                 </div>
               </div>
-
-              <p className="hero-line hero-line-1 mb-3 inline-flex items-center gap-2 text-[10px] font-semibold tracking-[0.22em] text-amber uppercase sm:text-xs">
-                <span className="h-px w-5 bg-amber/70" aria-hidden />
-                FrameOne <span className="px-1 text-cream/35">/</span> Film
-              </p>
-
-              <h1 className="hero-line hero-line-2 max-w-4xl font-marquee text-4xl font-semibold leading-[0.9] tracking-[0.04em] text-balance wrap-break-word text-cream uppercase drop-shadow-[0_10px_40px_rgba(0,0,0,0.45)] sm:text-6xl md:text-7xl lg:text-[5.5rem] xl:text-8xl">
-                {movie.title}
-              </h1>
-
-              {movie.tagline ? (
-                <p className="hero-line hero-line-3 mt-2 max-w-2xl text-sm leading-relaxed text-cream/70 italic sm:mt-3 sm:text-base">
-                  “{movie.tagline}”
-                </p>
-              ) : null}
-
-              <div className="hero-line hero-line-3 mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-cream/80 sm:mt-5 sm:gap-x-4 sm:text-sm">
-                {certification ? (
-                  <span className="inline-flex min-h-8 items-center rounded border border-cream/25 bg-black/35 px-2 font-semibold tracking-wide text-cream/90 backdrop-blur-sm">
-                    {certification}
-                  </span>
-                ) : null}
-                {releaseYear ? (
-                  <span className="text-cream/75">{releaseYear}</span>
-                ) : null}
-                {runtime ? (
-                  <span className="inline-flex items-center gap-1.5 text-cream/75">
-                    <Clock3 className="size-3.5 text-amber/80" aria-hidden />
-                    {runtime}
-                  </span>
-                ) : null}
-                <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-amber/35 bg-black/35 px-2.5 text-amber backdrop-blur-md sm:min-h-9 sm:px-3">
-                  <Star
-                    className="size-3.5 fill-current sm:size-4"
-                    aria-hidden
-                  />
-                  <strong>{movie.vote_average.toFixed(1)}</strong>
-                  <span className="text-amber/65">TMDB</span>
-                </span>
-              </div>
-
-              {movie.genres.length > 0 ? (
-                <div className="hero-line hero-line-4 mt-3 flex flex-wrap gap-2 sm:mt-4">
-                  {movie.genres.map((genre) => (
-                    <Link
-                      key={genre.id}
-                      href={`/genres/${genre.id}`}
-                      className="inline-flex min-h-8 items-center rounded-full border border-cream/15 bg-cream/[0.03] px-3 text-xs text-cream/75 transition-[border-color,color,background-color] hover:border-amber/40 hover:bg-amber/10 hover:text-amber sm:min-h-9 sm:text-sm"
-                    >
-                      {genre.name}
-                    </Link>
-                  ))}
-                </div>
-              ) : null}
-
-              {movie.overview ? (
-                <p className="hero-line hero-line-4 mt-4 line-clamp-3 max-w-2xl text-sm leading-relaxed text-cream/72 sm:mt-5 sm:text-base sm:leading-7">
-                  {movie.overview}
-                </p>
-              ) : null}
-
-              <div className="hero-line hero-line-5 mt-5 sm:mt-6">
-                <DetailActionRail label={`${movie.title} actions`}>
-                  <MovieHeroActions
-                    movieId={movie.id}
-                    title={movie.title}
-                    posterPath={movie.poster_path}
-                    trailerKey={trailerKey}
-                    watchOffer={watchOffer}
-                    initialFavorite={Boolean(favorite)}
-                    initialWatchlist={Boolean(watchlistItem)}
-                    initialWatched={Boolean(watchedItem)}
-                    signedIn={signedIn}
-                  />
-                </DetailActionRail>
-              </div>
-            </div>
-
-            <div className="relative hidden lg:block">
-              <div
-                aria-hidden
-                className="pointer-events-none absolute -inset-8 rounded-[2rem] bg-[radial-gradient(ellipse_at_center,color-mix(in_srgb,var(--amber)_26%,transparent),transparent_68%)] blur-2xl"
-              />
-              <div className="relative aspect-2/3 w-full overflow-hidden rounded-xl bg-stage shadow-[0_36px_90px_-24px_rgba(0,0,0,0.95)] ring-1 ring-cream/20">
-                {poster ? (
-                  <Image
-                    src={poster}
-                    alt={movie.title}
-                    fill
-                    sizes="320px"
-                    className="object-cover"
-                    priority
-                  />
-                ) : (
-                  <div className="flex h-full items-center justify-center p-5 text-center font-display text-3xl text-cream/45">
-                    {movie.title}
-                  </div>
-                )}
-              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <div className="mx-auto grid w-full gap-10 border-t border-cream/10 px-5 py-10 sm:px-8 sm:py-14 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-12 lg:px-12 lg:py-16 xl:grid-cols-[minmax(0,1fr)_320px] xl:px-16">
-        <div className="min-w-0 space-y-14 sm:space-y-16">
-          <section aria-labelledby="overview-heading">
-            <p className="text-[10px] font-semibold tracking-[0.2em] text-amber uppercase sm:text-xs">
-              The story
-            </p>
-            <h2
-              id="overview-heading"
-              className="mt-2 font-display text-4xl text-cream sm:text-5xl"
-            >
-              Overview
-            </h2>
-            <p className="mt-5 max-w-3xl text-base leading-8 text-cream/75 sm:text-lg sm:leading-9">
+        <div className="mt-3 grid gap-3 sm:mt-4 sm:gap-4 lg:grid-cols-12">
+          <DetailBox
+            title="Story"
+            titleId="overview-heading"
+            eyebrow="Synopsis"
+            className="lg:col-span-7"
+          >
+            <p className="text-[15px] leading-relaxed text-cream/70 sm:text-base sm:leading-7">
               {movie.overview || "No synopsis is available for this movie yet."}
             </p>
-            {director || (writers && writers.length > 0) ? (
-              <div className="mt-7 flex flex-wrap gap-x-8 gap-y-3 border-t border-cream/10 pt-5">
+            {(director || (writers && writers.length > 0)) && (
+              <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 border-t border-cream/10 pt-4">
                 {director ? (
-                  <p className="text-sm text-cream/50">
+                  <p className="text-sm text-cream/45">
                     Director{" "}
                     <Link
                       href={`/person/${director.id}`}
-                      className="ml-2 text-cream/85 transition-colors hover:text-amber"
+                      className="ml-1.5 text-cream/90 transition-colors hover:text-amber"
                     >
                       {director.name}
                     </Link>
                   </p>
                 ) : null}
                 {writers && writers.length > 0 ? (
-                  <p className="text-sm text-cream/50">
+                  <p className="text-sm text-cream/45">
                     Written by{" "}
-                    <span className="ml-2 text-cream/85">
+                    <span className="ml-1.5 text-cream/90">
                       {writers.map((writer, i) => (
                         <span key={`${writer.id}-${writer.job}`}>
                           {i > 0 ? ", " : null}
@@ -449,239 +444,134 @@ export default async function MoviePage({ params }: MoviePageProps) {
                   </p>
                 ) : null}
               </div>
-            ) : null}
-          </section>
+            )}
+          </DetailBox>
 
-          <TitleMedia title={movie.title} clips={clips} stills={stills} />
+          <DetailBox
+            title="Where to watch"
+            titleId="where-to-watch-heading"
+            eyebrow="Streaming"
+            className="lg:col-span-5"
+            action={
+              watchOffer?.link ? (
+                <a
+                  href={watchOffer.link}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-sm text-cream/50 transition-colors hover:text-amber"
+                >
+                  All options
+                  <ArrowUpRight className="size-3.5" aria-hidden />
+                </a>
+              ) : null
+            }
+          >
+            <WhereToWatch
+              offer={watchOffer}
+              region={watchRegion}
+              title={movie.title}
+              hideHeading
+            />
+          </DetailBox>
 
-          {cast.length > 0 ? (
-            <section
-              aria-labelledby="cast-heading"
-              className="border-t border-cream/10 pt-8 sm:pt-10"
-            >
-              <div className="flex items-baseline justify-between gap-4">
-                <div>
-                  <p className="text-[10px] font-semibold tracking-[0.24em] text-amber uppercase sm:text-xs">
-                    The people
-                  </p>
-                  <h2
-                    id="cast-heading"
-                    className="mt-2 font-display text-4xl text-cream sm:text-5xl"
-                  >
-                    Cast
-                  </h2>
-                </div>
-                <span className="text-xs text-cream/40">
-                  {cast.length} featured
-                </span>
-              </div>
-              <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4 xl:grid-cols-5">
-                {cast.map((person) => {
-                  const profile = profileUrl(person.profile_path);
-                  return (
-                    <li
-                      key={`${person.id}-${person.character}`}
-                      className="min-w-0"
-                    >
-                      <Link
-                        href={`/person/${person.id}`}
-                        className="group block min-w-0"
-                      >
-                        <div className="relative aspect-4/5 overflow-hidden rounded-xl bg-stage shadow-[0_16px_36px_-20px_rgba(0,0,0,0.8)] ring-1 ring-cream/10 transition-[ring-color,transform,box-shadow] duration-300 group-hover:-translate-y-1 group-hover:ring-amber/30">
-                          {profile ? (
-                            <Image
-                              src={profile}
-                              alt={person.name}
-                              fill
-                              sizes="(max-width: 640px) 42vw, (max-width: 1024px) 25vw, 180px"
-                              className="object-cover transition-transform duration-500 group-hover:scale-[1.05]"
-                            />
-                          ) : (
-                            <div className="flex h-full items-center justify-center font-display text-4xl text-cream/30">
-                              {person.name.slice(0, 1)}
-                            </div>
-                          )}
-                        </div>
-                        <p className="mt-2.5 truncate text-sm font-medium text-cream/90 transition-colors group-hover:text-amber">
-                          {person.name}
-                        </p>
-                        <p className="mt-0.5 line-clamp-1 text-xs text-cream/45">
-                          {person.character || "Cast"}
-                        </p>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-
-              {keyCrew.length > 0 ? (
-                <div className="mt-10 border-t border-cream/10 pt-8">
-                  <h3 className="font-display text-2xl tracking-tight text-cream sm:text-3xl">
-                    Key crew
-                  </h3>
-                  <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-                    {keyCrew.map(({ label, person }) => (
-                      <li
-                        key={`${person.id}-${person.job}`}
-                        className="flex items-baseline justify-between gap-3 border-b border-cream/8 py-2.5"
-                      >
-                        <span className="shrink-0 text-xs tracking-wide text-cream/40 uppercase">
-                          {label}
-                        </span>
-                        <Link
-                          href={`/person/${person.id}`}
-                          className="min-w-0 truncate text-right text-sm text-cream/85 transition-colors hover:text-amber"
-                        >
-                          {person.name}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+          <DetailBox
+            title="Details"
+            titleId="details-heading"
+            eyebrow="At a glance"
+            className="lg:col-span-4"
+          >
+            <dl>
+              <FactRow label="Status" value={movie.status} />
+              <FactRow
+                label="Released"
+                value={formatReleaseDate(movie.release_date)}
+              />
+              <FactRow label="Language" value={language} />
+              <FactRow label="Studio" value={companies} />
+              <FactRow label="Countries" value={countries} />
+              <FactRow label="Budget" value={formatMoney(movie.budget)} />
+              <FactRow
+                label="Box office"
+                value={formatMoney(movie.revenue)}
+              />
+              {movie.original_title &&
+              movie.original_title !== movie.title ? (
+                <FactRow
+                  label="Original title"
+                  value={movie.original_title}
+                />
               ) : null}
-            </section>
-          ) : null}
+            </dl>
+          </DetailBox>
 
-          {keywords.length > 0 ? (
-            <section
-              aria-labelledby="keywords-heading"
-              className="border-t border-cream/10 pt-8 sm:pt-10"
-            >
-              <p className="text-[10px] font-semibold tracking-[0.24em] text-amber uppercase sm:text-xs">
-                Themes
+          <DetailBox
+            title="Crew"
+            titleId="crew-heading"
+            eyebrow="Key people"
+            className="lg:col-span-4"
+          >
+            {crewForPanel.length > 0 ? (
+              <ul>
+                {crewForPanel.map(({ label, person }) => (
+                  <li
+                    key={`${person.id}-${person.job}`}
+                    className="flex items-baseline justify-between gap-3 border-b border-cream/8 py-2.5 last:border-0"
+                  >
+                    <span className="shrink-0 text-[11px] tracking-wide text-cream/40 uppercase">
+                      {label}
+                    </span>
+                    <Link
+                      href={`/person/${person.id}`}
+                      className="min-w-0 truncate text-right text-sm text-cream/85 transition-colors hover:text-amber"
+                    >
+                      {person.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-cream/45">
+                No key crew credits available yet.
               </p>
-              <h2
-                id="keywords-heading"
-                className="mt-2 font-display text-3xl text-cream sm:text-4xl"
-              >
-                Keywords
-              </h2>
-              <ul className="mt-5 flex flex-wrap gap-2">
+            )}
+          </DetailBox>
+
+          <DetailBox
+            title="More"
+            titleId="more-heading"
+            eyebrow="Extras"
+            className="lg:col-span-4"
+          >
+            {keywords.length > 0 ? (
+              <ul className="flex flex-wrap gap-2">
                 {keywords.map((keyword) => (
                   <li key={keyword.id}>
-                    <span className="inline-flex min-h-8 items-center rounded-full border border-cream/12 bg-cream/[0.02] px-3 text-xs text-cream/55">
+                    <span className="inline-flex min-h-7 items-center rounded-full border border-cream/12 bg-black/20 px-2.5 text-xs text-cream/55">
                       {keyword.name}
                     </span>
                   </li>
                 ))}
               </ul>
-            </section>
-          ) : null}
-
-          {signedIn ? (
-            <section
-              aria-labelledby="your-shelf-heading"
-              className="border-t border-cream/10 pt-8 sm:pt-10"
-            >
-              <p className="text-[10px] font-semibold tracking-[0.24em] text-amber uppercase sm:text-xs">
-                Your shelf
-              </p>
-              <h2
-                id="your-shelf-heading"
-                className="mt-2 font-display text-4xl text-cream sm:text-5xl"
-              >
-                Personal
-              </h2>
-
-              {watchedItem ? (
-                <div className="mt-5 max-w-xl rounded-2xl border border-cream/12 bg-cream/[0.02] px-5 py-5">
-                  <p className="text-[10px] font-semibold tracking-[0.18em] text-cream/45 uppercase">
-                    Diary
-                  </p>
-                  {watchedDate ? (
-                    <p className="mt-2 text-sm text-cream/60">
-                      Last watched{" "}
-                      <span className="text-cream/85">{watchedDate}</span>
-                      {(watchedItem.rewatchCount ?? 0) > 0 ? (
-                        <span className="text-cream/40">
-                          {" "}
-                          · {watchedItem.rewatchCount} rewatch
-                          {watchedItem.rewatchCount === 1 ? "" : "es"}
-                        </span>
-                      ) : null}
-                    </p>
-                  ) : null}
-                  <WatchedDiaryForm
-                    key={`${watchedItem.id}-${watchedItem.watchedAt}-${watchedItem.note}-${watchedItem.rewatchCount}`}
-                    movieId={movie.id}
-                    initialWatchedAt={watchedItem.watchedAt}
-                    initialNote={watchedItem.note}
-                    rewatchCount={watchedItem.rewatchCount}
-                    className="mt-4"
-                  />
-                </div>
-              ) : null}
-
-              {favorite ? (
-                <FavoriteMetaForm
-                  key={`${favorite.id}-${favorite.rating}-${favorite.note}`}
-                  movieId={movie.id}
-                  initialRating={favorite.rating}
-                  initialNote={favorite.note}
-                  className="mt-5 max-w-xl"
-                />
-              ) : (
-                <div className="mt-5 flex max-w-xl flex-col gap-3 rounded-2xl border border-cream/12 bg-cream/[0.02] px-5 py-5">
-                  <p className="text-sm leading-relaxed text-cream/65">
-                    Favorite this title to add a rating and personal notes.
-                  </p>
-                  <p className="inline-flex items-center gap-2 text-xs text-cream/45">
-                    <Heart className="size-3.5 text-amber/80" aria-hidden />
-                    Use the heart in the hero to save it first
-                  </p>
-                </div>
-              )}
-            </section>
-          ) : null}
-        </div>
-
-        <aside className="h-fit border-t border-cream/10 pt-7 lg:sticky lg:top-24 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
-          <WhereToWatch
-            offer={watchOffer}
-            region={watchRegion}
-            title={movie.title}
-            className="mb-8 border-b border-cream/10 pb-8"
-          />
-
-          <section aria-labelledby="details-heading">
-            <p className="text-[10px] font-semibold tracking-[0.24em] text-amber uppercase sm:text-xs">
-              At a glance
-            </p>
-            <h2
-              id="details-heading"
-              className="mt-2 font-display text-4xl text-cream "
-            >
-              Details
-            </h2>
-            <dl className="mt-4">
-              <Fact label="Status" value={movie.status} />
-              <Fact
-                label="Released"
-                value={formatReleaseDate(movie.release_date)}
-              />
-              <Fact label="Original title" value={movie.original_title} />
-              <Fact label="Language" value={language} />
-              <Fact label="Countries" value={countries} />
-              <Fact label="Studio" value={companies} />
-              <Fact label="Budget" value={formatMoney(movie.budget)} />
-              <Fact
-                label="Worldwide gross"
-                value={formatMoney(movie.revenue)}
-              />
-            </dl>
-
-            {favorite?.rating != null ? (
-              <div className="mt-7 flex items-center justify-between border-t border-cream/10 pt-5">
-                <span className="text-sm text-cream/50">Your rating</span>
-                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-amber">
-                  <Star className="size-4 fill-current" aria-hidden />
-                  {favorite.rating}/10
-                </span>
-              </div>
             ) : null}
 
-            {movie.homepage || movie.imdb_id ? (
-              <div className="mt-7 flex flex-wrap gap-x-5 gap-y-3 border-t border-cream/10 pt-5">
+            {(movie.homepage ||
+              movie.imdb_id ||
+              favorite?.rating != null) && (
+              <div
+                className={cn(
+                  "flex flex-col gap-2.5",
+                  keywords.length > 0 && "mt-5 border-t border-cream/10 pt-4",
+                )}
+              >
+                {favorite?.rating != null ? (
+                  <span className="inline-flex items-center gap-1.5 text-sm text-cream/55">
+                    Your rating{" "}
+                    <span className="inline-flex items-center gap-1 font-semibold text-amber">
+                      <Star className="size-3.5 fill-current" aria-hidden />
+                      {favorite.rating}/10
+                    </span>
+                  </span>
+                ) : null}
                 {movie.homepage ? (
                   <a
                     href={movie.homepage}
@@ -689,7 +579,7 @@ export default async function MoviePage({ params }: MoviePageProps) {
                     rel="noreferrer"
                     className="inline-flex items-center gap-1.5 text-sm text-cream/70 transition-colors hover:text-amber"
                   >
-                    Official site{" "}
+                    Official site
                     <ArrowUpRight className="size-3.5" aria-hidden />
                   </a>
                 ) : null}
@@ -700,17 +590,103 @@ export default async function MoviePage({ params }: MoviePageProps) {
                     rel="noreferrer"
                     className="inline-flex items-center gap-1.5 text-sm text-cream/70 transition-colors hover:text-amber"
                   >
-                    IMDb <ArrowUpRight className="size-3.5" aria-hidden />
+                    IMDb
+                    <ArrowUpRight className="size-3.5" aria-hidden />
                   </a>
                 ) : null}
               </div>
+            )}
+
+            {keywords.length === 0 &&
+            !movie.homepage &&
+            !movie.imdb_id &&
+            favorite?.rating == null ? (
+              <p className="text-sm text-cream/45">
+                No extra links or themes listed yet.
+              </p>
             ) : null}
-          </section>
-        </aside>
+          </DetailBox>
+        </div>
       </div>
 
-      {collectionMovies.length > 0 && movie.belongs_to_collection ? (
-        <section className="border-t border-cream/10 pt-10 sm:pt-14">
+      <div
+        className={cn(
+          "relative z-10 flex w-full flex-col gap-3 pt-3 pb-14 sm:gap-4 sm:pt-4 sm:pb-20",
+          DETAIL_INSET,
+        )}
+      >
+        {cast.length > 0 ? (
+          <DetailBox
+            title="Cast"
+            titleId="cast-heading"
+            eyebrow="The people"
+            action={
+              <span className="text-xs text-cream/40">
+                {cast.length} featured
+              </span>
+            }
+          >
+            <TitleCastRail people={cast} />
+          </DetailBox>
+        ) : null}
+
+        {(clips.length > 0 || stills.length > 0) ? (
+          <DetailBox
+            title="Videos & stills"
+            titleId="media-heading"
+            eyebrow="Look & listen"
+          >
+            <TitleMedia title={movie.title} clips={clips} stills={stills} />
+          </DetailBox>
+        ) : null}
+
+        {signedIn && (watchedItem || favorite) ? (
+          <DetailBox
+            title="Your notes"
+            titleId="your-shelf-heading"
+            eyebrow="Personal"
+          >
+            {watchedItem ? (
+              <div className="max-w-xl">
+                {watchedDate ? (
+                  <p className="text-sm text-cream/55">
+                    Last watched{" "}
+                    <span className="text-cream/85">{watchedDate}</span>
+                    {(watchedItem.rewatchCount ?? 0) > 0 ? (
+                      <span className="text-cream/40">
+                        {" "}
+                        · {watchedItem.rewatchCount} rewatch
+                        {watchedItem.rewatchCount === 1 ? "" : "es"}
+                      </span>
+                    ) : null}
+                  </p>
+                ) : null}
+                <WatchedDiaryForm
+                  key={`${watchedItem.id}-${watchedItem.watchedAt}-${watchedItem.note}-${watchedItem.rewatchCount}`}
+                  movieId={movie.id}
+                  initialWatchedAt={watchedItem.watchedAt}
+                  initialNote={watchedItem.note}
+                  rewatchCount={watchedItem.rewatchCount}
+                  className="mt-4"
+                />
+              </div>
+            ) : null}
+
+            {favorite ? (
+              <FavoriteMetaForm
+                key={`${favorite.id}-${favorite.rating}-${favorite.note}`}
+                movieId={movie.id}
+                initialRating={favorite.rating}
+                initialNote={favorite.note}
+                className={cn("max-w-xl", watchedItem && "mt-5")}
+              />
+            ) : null}
+          </DetailBox>
+        ) : null}
+      </div>
+
+      <div className="relative z-10 flex w-full flex-col gap-12 pb-14 sm:gap-16 sm:pb-20">
+        {collectionMovies.length > 0 && movie.belongs_to_collection ? (
           <MovieRow
             id="collection"
             title={movie.belongs_to_collection.name}
@@ -719,11 +695,9 @@ export default async function MoviePage({ params }: MoviePageProps) {
             showFavorite={Boolean(personal.userId)}
             favoriteIds={personal.movieFavoriteIds}
           />
-        </section>
-      ) : null}
+        ) : null}
 
-      {similar.length > 0 ? (
-        <section className="border-t border-cream/10 pt-10 pb-16 sm:pt-14 sm:pb-20">
+        {similar.length > 0 ? (
           <MovieRow
             id="similar"
             title="More like this"
@@ -732,8 +706,8 @@ export default async function MoviePage({ params }: MoviePageProps) {
             showFavorite={Boolean(personal.userId)}
             favoriteIds={personal.movieFavoriteIds}
           />
-        </section>
-      ) : null}
+        ) : null}
+      </div>
     </main>
   );
 }

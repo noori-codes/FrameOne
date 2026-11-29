@@ -27,6 +27,8 @@ type TvProgressPanelProps = {
   seasons: TvProgressSeasonData[];
   /** Watched episode keys from the server: "season:episode". */
   watchedKeys: string[];
+  /** Skip the built-in heading when wrapped in DetailBox. */
+  hideHeading?: boolean;
 };
 
 const idle: TvProgressState = {};
@@ -230,6 +232,7 @@ export function TvProgressPanel({
   showName,
   seasons,
   watchedKeys,
+  hideHeading = false,
 }: TvProgressPanelProps) {
   const watched = useMemo(
     () => new Set(watchedKeys),
@@ -260,22 +263,28 @@ export function TvProgressPanel({
 
   if (trackable.length === 0) return null;
 
-  return (
-    <section
-      aria-labelledby="tv-progress-heading"
-      className="border-t border-cream/10 pt-8 sm:pt-10"
-    >
-      <p className="text-[10px] font-semibold tracking-[0.24em] text-amber uppercase sm:text-xs">
-        Continue
-      </p>
-      <h2
-        id="tv-progress-heading"
-        className="mt-2 font-display text-4xl text-cream sm:text-5xl"
-      >
-        Progress
-      </h2>
+  const Shell = hideHeading ? "div" : "section";
 
-      <div className="mt-5 flex flex-wrap items-end justify-between gap-3">
+  return (
+    <Shell
+      aria-labelledby={hideHeading ? undefined : "tv-progress-heading"}
+      className="space-y-5"
+    >
+      {!hideHeading ? (
+        <h2
+          id="tv-progress-heading"
+          className="font-display text-2xl tracking-tight text-cream sm:text-3xl"
+        >
+          Progress
+        </h2>
+      ) : null}
+
+      <div
+        className={cn(
+          "flex flex-wrap items-end justify-between gap-3",
+          !hideHeading && "mt-5",
+        )}
+      >
         <div>
           <p className="text-sm text-cream/60">
             <span className="font-medium text-cream/85">{watchedCount}</span>
@@ -333,7 +342,7 @@ export function TvProgressPanel({
           />
         ))}
       </ul>
-    </section>
+    </Shell>
   );
 }
 

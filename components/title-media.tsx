@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { HScrollRail } from "@/components/h-scroll-rail";
 import { TrailerButton } from "@/components/trailer-button";
 import {
   stillUrl,
@@ -20,8 +21,8 @@ type TitleMediaProps = {
 const PRIMARY_CLIPS = 4;
 
 /**
- * Horizontal videos + stills strip for a title page.
- * Shows a curated primary set; the rest sit behind “More videos.”
+ * Horizontal videos + stills strips with scroll affordances.
+ * Intended to sit inside a DetailBox (or similar).
  */
 export function TitleMedia({
   title,
@@ -40,61 +41,58 @@ export function TitleMedia({
   const hiddenCount = Math.max(0, clips.length - PRIMARY_CLIPS);
 
   return (
-    <section
-      aria-labelledby="media-heading"
-      className={cn("border-t border-cream/10 pt-8 sm:pt-10", className)}
-    >
-      <p className="text-[10px] font-semibold tracking-[0.24em] text-amber uppercase sm:text-xs">
-        Look & listen
-      </p>
-      <h2
-        id="media-heading"
-        className="mt-2 font-display text-4xl tracking-tight text-cream sm:text-5xl"
-      >
-        Videos & stills
-      </h2>
-
+    <div className={cn("space-y-6", className)}>
       {clips.length > 0 ? (
-        <div className="mt-6">
-          <ul className="flex gap-3 overflow-x-auto pb-2 [-ms-overflow-style:none] [scrollbar-width:none] sm:gap-4 [&::-webkit-scrollbar]:hidden">
-            {visibleClips.map((clip) => (
-              <li key={clip.key} className="w-[16rem] shrink-0 sm:w-[18rem]">
-                <div className="relative aspect-video overflow-hidden rounded-xl bg-stage ring-1 ring-cream/10">
-                  <Image
-                    src={`https://i.ytimg.com/vi/${clip.key}/hqdefault.jpg`}
-                    alt=""
-                    fill
-                    sizes="288px"
-                    className="object-cover"
-                  />
-                  <div
-                    aria-hidden
-                    className="absolute inset-0 bg-black/35"
-                  />
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <TrailerButton
-                      youtubeKey={clip.key}
-                      title={`${title} — ${clip.name}`}
-                      label={clip.type === "Trailer" ? "Play trailer" : "Play"}
-                      variant="ghost"
-                      className="!min-h-10 !border-cream/25 !bg-black/55 !px-4 !text-cream backdrop-blur-md hover:!border-amber/45 hover:!text-amber"
+        <div className="space-y-3">
+          <p className="text-[10px] font-semibold tracking-[0.18em] text-cream/40 uppercase">
+            Videos
+          </p>
+          <HScrollRail label="Videos" itemCount={visibleClips.length}>
+            <ul className="flex gap-3 pb-1 sm:gap-3.5">
+              {visibleClips.map((clip) => (
+                <li
+                  key={clip.key}
+                  className="w-[14.5rem] shrink-0 sm:w-[16rem]"
+                >
+                  <div className="relative aspect-video overflow-hidden rounded-xl bg-stage ring-1 ring-cream/10">
+                    <Image
+                      src={`https://i.ytimg.com/vi/${clip.key}/hqdefault.jpg`}
+                      alt=""
+                      fill
+                      sizes="256px"
+                      className="object-cover"
                     />
+                    <div
+                      aria-hidden
+                      className="absolute inset-0 bg-black/35"
+                    />
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <TrailerButton
+                        youtubeKey={clip.key}
+                        title={`${title} — ${clip.name}`}
+                        label={
+                          clip.type === "Trailer" ? "Play trailer" : "Play"
+                        }
+                        variant="ghost"
+                        className="!min-h-10 !border-cream/25 !bg-black/55 !px-4 !text-cream backdrop-blur-md hover:!border-amber/45 hover:!text-amber"
+                      />
+                    </div>
                   </div>
-                </div>
-                <p className="mt-2 line-clamp-1 text-sm font-medium text-cream/80">
-                  {clip.name}
-                </p>
-                <p className="text-[11px] tracking-wide text-cream/40 uppercase">
-                  {clip.type}
-                </p>
-              </li>
-            ))}
-          </ul>
+                  <p className="mt-2 line-clamp-1 text-sm font-medium text-cream/80">
+                    {clip.name}
+                  </p>
+                  <p className="text-[11px] tracking-wide text-cream/40 uppercase">
+                    {clip.type}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </HScrollRail>
           {hiddenCount > 0 ? (
             <button
               type="button"
               onClick={() => setShowAllClips((v) => !v)}
-              className="mt-3 text-sm font-medium text-cream/55 transition-colors hover:text-amber"
+              className="text-sm font-medium text-cream/55 transition-colors hover:text-amber"
             >
               {showAllClips
                 ? "Show fewer videos"
@@ -105,34 +103,41 @@ export function TitleMedia({
       ) : null}
 
       {stills.length > 0 ? (
-        <ul
-          className={cn(
-            "flex gap-3 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] sm:gap-3.5 [&::-webkit-scrollbar]:hidden",
-            clips.length > 0 ? "mt-6" : "mt-6",
-          )}
-        >
-          {stills.map((still) => {
-            const src = stillUrl(still.file_path, "w780");
-            if (!src) return null;
-            return (
-              <li key={still.file_path} className="w-[14rem] shrink-0 sm:w-60">
-                <button
-                  type="button"
-                  onClick={() => setLightbox(stillUrl(still.file_path, "w1280"))}
-                  className="group relative block aspect-video w-full overflow-hidden rounded-xl bg-stage ring-1 ring-cream/10 transition-[ring-color,transform] duration-500 hover:-translate-y-0.5 hover:ring-amber/35"
-                >
-                  <Image
-                    src={src}
-                    alt=""
-                    fill
-                    sizes="240px"
-                    className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
-                  />
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        <div className="space-y-3">
+          <p className="text-[10px] font-semibold tracking-[0.18em] text-cream/40 uppercase">
+            Stills
+          </p>
+          <HScrollRail label="Stills" itemCount={stills.length}>
+            <ul className="flex gap-3 pb-1 sm:gap-3">
+              {stills.map((still) => {
+                const src = stillUrl(still.file_path, "w780");
+                if (!src) return null;
+                return (
+                  <li
+                    key={still.file_path}
+                    className="w-[12.5rem] shrink-0 sm:w-52"
+                  >
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLightbox(stillUrl(still.file_path, "w1280"))
+                      }
+                      className="group relative block aspect-video w-full overflow-hidden rounded-xl bg-stage ring-1 ring-cream/10 transition-[ring-color,transform] duration-500 hover:-translate-y-0.5 hover:ring-amber/35"
+                    >
+                      <Image
+                        src={src}
+                        alt=""
+                        fill
+                        sizes="208px"
+                        className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                      />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </HScrollRail>
+        </div>
       ) : null}
 
       {lightbox ? (
@@ -155,6 +160,6 @@ export function TitleMedia({
           </div>
         </div>
       ) : null}
-    </section>
+    </div>
   );
 }
