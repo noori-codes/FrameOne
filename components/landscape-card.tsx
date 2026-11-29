@@ -1,9 +1,8 @@
 "use client";
 
-import { Info, Play, Star } from "lucide-react";
+import { Star } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import type { MouseEvent } from "react";
 import { useState } from "react";
 import { useTitlePreviewOptional } from "@/components/title-preview-provider";
@@ -28,7 +27,7 @@ type LandscapeCardProps = {
 };
 
 /**
- * Wide backdrop tile for spotlight rows — title + Play / More info over art.
+ * Wide backdrop tile for spotlight rows — art + title; click opens preview.
  */
 export function LandscapeCard({
   id,
@@ -41,7 +40,6 @@ export function LandscapeCard({
   priority = false,
   className,
 }: LandscapeCardProps) {
-  const router = useRouter();
   const preview = useTitlePreviewOptional();
   const src =
     backdropUrl(backdropPath, "w780") ?? posterUrl(posterPath, "w500");
@@ -50,20 +48,6 @@ export function LandscapeCard({
   const rating =
     voteAverage != null && voteAverage > 0 ? voteAverage.toFixed(1) : null;
   const detailHref = mediaPath(mediaType, id);
-
-  function openPreview(event?: MouseEvent) {
-    if (!preview) {
-      router.push(detailHref);
-      return;
-    }
-    event?.preventDefault();
-    preview.openPreview({
-      id,
-      mediaType,
-      title,
-      posterPath,
-    });
-  }
 
   function onCardClick(event: MouseEvent<HTMLAnchorElement>) {
     if (!preview) return;
@@ -76,7 +60,13 @@ export function LandscapeCard({
     ) {
       return;
     }
-    openPreview(event);
+    event.preventDefault();
+    preview.openPreview({
+      id,
+      mediaType,
+      title,
+      posterPath,
+    });
   }
 
   return (
@@ -115,41 +105,21 @@ export function LandscapeCard({
         />
       </Link>
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex flex-col gap-3 p-3.5 sm:p-4">
-        <div className="min-w-0">
-          {rating || year ? (
-            <p className="mb-1.5 flex flex-wrap items-center gap-2 text-[11px] text-cream/55">
-              {rating ? (
-                <span className="inline-flex items-center gap-1 text-amber">
-                  <Star className="size-3 fill-current" aria-hidden />
-                  {rating}
-                </span>
-              ) : null}
-              {year ? <span>{year}</span> : null}
-            </p>
-          ) : null}
-          <h3 className="line-clamp-2 font-display text-lg leading-tight tracking-tight text-cream sm:text-xl">
-            {title}
-          </h3>
-        </div>
-
-        <div className="pointer-events-auto flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => openPreview()}
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-md bg-cream px-3.5 text-[13px] font-semibold text-background transition-[background-color,transform] hover:bg-cream/90 active:scale-[0.98]"
-          >
-            <Play className="size-3.5 fill-current" aria-hidden />
-            Play
-          </button>
-          <Link
-            href={detailHref}
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-cream/20 bg-black/40 px-3.5 text-[13px] font-medium text-cream/85 backdrop-blur-md transition-[border-color,background-color,color] hover:border-cream/35 hover:bg-black/55 hover:text-cream"
-          >
-            <Info className="size-3.5" aria-hidden />
-            More info
-          </Link>
-        </div>
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 p-3.5 sm:p-4">
+        {rating || year ? (
+          <p className="mb-1.5 flex flex-wrap items-center gap-2 text-[11px] text-cream/55">
+            {rating ? (
+              <span className="inline-flex items-center gap-1 text-amber">
+                <Star className="size-3 fill-current" aria-hidden />
+                {rating}
+              </span>
+            ) : null}
+            {year ? <span>{year}</span> : null}
+          </p>
+        ) : null}
+        <h3 className="line-clamp-2 font-display text-lg leading-tight tracking-tight text-cream sm:text-xl">
+          {title}
+        </h3>
       </div>
     </article>
   );

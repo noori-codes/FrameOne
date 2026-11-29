@@ -275,6 +275,11 @@ export function TitlePreviewSheet({
     });
   }
 
+  const heroSrc =
+    data?.backdropUrl ??
+    data?.posterUrl ??
+    posterUrl(target.posterPath ?? null, "w780");
+
   const sheet = (
     <div
       className="title-preview-root fixed inset-0 z-[110] flex items-end justify-center sm:items-center sm:p-5 md:p-8"
@@ -287,7 +292,7 @@ export function TitlePreviewSheet({
         type="button"
         tabIndex={-1}
         aria-label="Close preview"
-        className="title-preview-backdrop absolute inset-0 bg-[color-mix(in_srgb,var(--background)_55%,transparent)] backdrop-blur-[28px]"
+        className="title-preview-backdrop absolute inset-0 bg-black/30 backdrop-blur-2xl"
         onClick={() => {
           if (ignoreBackdropClick.current || dragSession.current) return;
           onClose();
@@ -296,12 +301,30 @@ export function TitlePreviewSheet({
 
       <div
         ref={panelRef}
-        className="title-preview-panel relative z-10 flex max-h-[min(92dvh,920px)] w-full max-w-3xl flex-col overflow-hidden rounded-t-[1.75rem] border border-cream/14 bg-stage/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),inset_0_0_0_1px_rgba(255,255,255,0.04),0_40px_100px_-36px_rgba(0,0,0,0.95)] backdrop-blur-2xl backdrop-saturate-150 will-change-transform sm:rounded-[1.75rem]"
+        className="title-preview-panel relative z-10 flex max-h-[min(92dvh,920px)] w-full max-w-[44rem] flex-col overflow-hidden rounded-t-[2rem] backdrop-blur-[40px] backdrop-saturate-150 will-change-transform sm:rounded-[2rem]"
+        style={{
+          backdropFilter: "blur(40px) saturate(1.45)",
+          WebkitBackdropFilter: "blur(40px) saturate(1.45)",
+        }}
       >
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-          {/* Hero is flush to the top; drag handle floats over it */}
+        {/* Soft blurred key-art wash — cool frosted glass, not flat black */}
+        <div aria-hidden className="title-preview-ambient">
+          {heroSrc ? (
+            <Image
+              src={heroSrc}
+              alt=""
+              fill
+              priority
+              sizes="704px"
+              className="title-preview-ambient-img"
+            />
+          ) : null}
+        </div>
+        <div aria-hidden className="title-preview-frost" />
+
+        <div className="relative z-10 min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <div className="relative">
-            <div className="relative aspect-16/10 w-full overflow-hidden bg-background sm:aspect-[2/1]">
+            <div className="relative aspect-[16/10] w-full overflow-hidden sm:aspect-[2/1]">
               {playingTrailer && data?.trailerKey ? (
                 <iframe
                   title={`${data.title} trailer`}
@@ -310,37 +333,18 @@ export function TitlePreviewSheet({
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
                 />
-              ) : (
-                <>
-                  {(() => {
-                    const heroSrc =
-                      data?.backdropUrl ??
-                      data?.posterUrl ??
-                      posterUrl(target.posterPath ?? null, "w780");
-                    return heroSrc ? (
-                      <Image
-                        src={heroSrc}
-                        alt=""
-                        fill
-                        priority
-                        sizes="(max-width: 768px) 100vw, 768px"
-                        className="object-cover object-[center_20%] [mask-image:linear-gradient(180deg,#000_42%,transparent_100%)]"
-                      />
-                    ) : null;
-                  })()}
-                  <div
-                    aria-hidden
-                    className="absolute inset-x-0 top-0 h-28 bg-linear-to-b from-black/70 via-black/30 to-transparent"
-                  />
-                  <div
-                    aria-hidden
-                    className="absolute inset-x-0 bottom-0 h-[78%] bg-[linear-gradient(180deg,transparent_0%,color-mix(in_srgb,var(--background)_40%,transparent)_38%,color-mix(in_srgb,var(--background)_88%,transparent)_70%,var(--background)_100%)]"
-                  />
-                </>
-              )}
+              ) : heroSrc ? (
+                <Image
+                  src={heroSrc}
+                  alt=""
+                  fill
+                  priority
+                  sizes="(max-width: 768px) 100vw, 704px"
+                  className="object-cover object-[center_18%] [mask-image:linear-gradient(180deg,#000_30%,rgba(0,0,0,0.5)_58%,transparent_100%)]"
+                />
+              ) : null}
             </div>
 
-            {/* Left-click + drag down on this bar to dismiss */}
             <div
               ref={handleRef}
               role="button"
@@ -354,16 +358,13 @@ export function TitlePreviewSheet({
               }}
               onPointerDown={onHandlePointerDown}
               onContextMenu={(e) => e.preventDefault()}
-              className="absolute inset-x-0 top-0 z-30 flex h-20 cursor-grab touch-none select-none items-start justify-center pt-3.5 outline-none active:cursor-grabbing focus:outline-none focus-visible:outline-none"
+              className="absolute inset-x-0 top-0 z-30 flex h-16 cursor-grab touch-none select-none items-start justify-center pt-3 outline-none active:cursor-grabbing focus:outline-none focus-visible:outline-none"
             >
-              <span
-                aria-hidden
-                className="h-1.5 w-11 rounded-full bg-cream/45 shadow-[0_1px_8px_rgba(0,0,0,0.45)]"
-              />
+              <span aria-hidden className="h-1 w-10 rounded-full bg-white/40" />
             </div>
 
-            {/* Overlap hero; fade continues into solid page tone */}
-            <div className="relative -mt-28 bg-[linear-gradient(180deg,transparent_0%,var(--background)_72px)] px-5 pt-2 pb-8 sm:-mt-32 sm:px-8 sm:pb-10">
+            {/* Content sits on frost — no solid page-tone fill */}
+            <div className="relative -mt-24 px-5 pt-1 pb-9 sm:-mt-28 sm:px-8 sm:pb-11">
             {loading ? (
               <PreviewSkeleton />
             ) : error || !data ? (

@@ -53,7 +53,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${marquee.variable} ${display.variable} ${body.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col overflow-x-hidden bg-background pb-16 text-foreground md:pb-0">
+      <body className="flex min-h-full flex-col overflow-x-hidden pb-16 text-foreground md:pb-0">
         <TitlePreviewProvider>
           <Suspense fallback={null}>
             <NavigationProgress />

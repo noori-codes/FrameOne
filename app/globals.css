@@ -3,17 +3,21 @@
 :root {
   /* Cinema palette — cool graphite glass + crimson cue light.
      Token names stay amber/cream for Tailwind; values are steel + red. */
-  --background: #0a0b0d;
+  --background: #14181f;
   --foreground: #e8eaef;
   --cream: #e8eaef;
   --amber: #e11d2e;
   --amber-dim: #b91c1c;
   --on-amber: #fafafa;
-  --stage: #14161b;
-  --vignette: rgba(0, 0, 0, 0.72);
+  --stage: #1c222c;
+  --vignette: rgba(8, 10, 14, 0.55);
   --glass-fill: color-mix(in srgb, var(--stage) 55%, transparent);
   --glass-border: color-mix(in srgb, var(--cream) 12%, transparent);
   --glass-highlight: color-mix(in srgb, white 10%, transparent);
+  --atmosphere-top: #1a2230;
+  --atmosphere-mid: #12161d;
+  --atmosphere-glow: rgba(120, 148, 190, 0.09);
+  --atmosphere-ember: color-mix(in srgb, var(--amber) 7%, transparent);
 }
 
 @theme inline {
@@ -36,9 +40,32 @@ html {
 }
 
 body {
-  background: var(--background);
   color: var(--foreground);
   font-family: var(--font-body), system-ui, sans-serif;
+  background-color: var(--background);
+  background-image:
+    radial-gradient(
+      120% 80% at 50% -18%,
+      var(--atmosphere-glow),
+      transparent 55%
+    ),
+    radial-gradient(
+      70% 50% at 100% 8%,
+      var(--atmosphere-ember),
+      transparent 48%
+    ),
+    radial-gradient(
+      90% 60% at 0% 100%,
+      rgba(70, 90, 120, 0.1),
+      transparent 50%
+    ),
+    linear-gradient(
+      180deg,
+      var(--atmosphere-top) 0%,
+      var(--atmosphere-mid) 42%,
+      var(--background) 100%
+    );
+  background-attachment: fixed;
 }
 
 /* Guest nudge present → reserve space without JS (avoids CLS). Mobile only. */
@@ -200,8 +227,65 @@ button:disabled {
   animation: titlePreviewBackdropIn 0.28s ease-out both;
 }
 
+/*
+ * Frosted sheet: cool translucent glass. Backdrop blur is set inline/Tailwind
+ * (author CSS often drops backdrop-filter). Color comes from blurred key art.
+ */
 .title-preview-panel {
   animation: titlePreviewPanelIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: transparent;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+    0 48px 120px -40px rgba(0, 0, 0, 0.82);
+}
+
+.title-preview-ambient {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: rgba(72, 80, 96, 0.4);
+}
+
+.title-preview-ambient img,
+.title-preview-ambient .title-preview-ambient-img {
+  object-fit: cover;
+  object-position: center 28%;
+  transform: scale(1.6);
+  filter: blur(72px) saturate(0.95) brightness(0.88);
+  opacity: 0.75;
+}
+
+.title-preview-ambient::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      110% 85% at 50% -10%,
+      rgba(220, 228, 240, 0.16),
+      transparent 55%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(90, 100, 118, 0.25) 0%,
+      rgba(48, 54, 68, 0.45) 50%,
+      rgba(32, 38, 50, 0.58) 100%
+    );
+}
+
+.title-preview-frost {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    165deg,
+    rgba(200, 210, 224, 0.14) 0%,
+    rgba(110, 120, 140, 0.12) 45%,
+    rgba(70, 78, 96, 0.16) 100%
+  );
 }
 
 /* Keep 16:9 video inside the viewport so the header never clips */
