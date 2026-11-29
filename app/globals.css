@@ -132,11 +132,6 @@ button:disabled {
   height: 0;
 }
 
-/* Gold PNG → brand crimson (keeps the dark plate; retints the monogram). */
-.brand-mark {
-  filter: hue-rotate(-52deg) saturate(3.1) brightness(0.86) contrast(1.18);
-}
-
 /* Quiet smoked-glass chrome — header, tab bar, auth panels (not every card). */
 .glass-panel {
   border: 1px solid var(--glass-border);

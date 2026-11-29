@@ -6,7 +6,6 @@ import {
 } from "@/lib/layout";
 import { cn } from "@/lib/utils";
 
-export { PAGE_GUTTER, DETAIL_INSET };
 
 /** Pulsing block — cream tint so it reads on both background and stage. */
 export function Skeleton({ className }: { className?: string }) {
@@ -74,30 +73,6 @@ export function MovieRowSkeleton() {
           {Array.from({ length: 8 }).map((_, i) => (
             <li key={i} className={POSTER_ROW_ITEM}>
               <MoviePosterSkeleton />
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
-
-/** Wide backdrop tiles — mirrors landscape MovieRow. */
-export function LandscapeRowSkeleton() {
-  return (
-    <section className="space-y-4 sm:space-y-5">
-      <div className={PAGE_GUTTER}>
-        <Skeleton className="h-8 w-52 rounded-sm sm:h-10 sm:w-72" />
-        <Skeleton className="mt-2 h-3.5 w-40 sm:w-56" />
-      </div>
-      <div className={cn("overflow-hidden pt-1 pb-5", PAGE_GUTTER)}>
-        <ul className="flex gap-3 sm:gap-4">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <li
-              key={i}
-              className="min-w-0 shrink-0 grow-0 basis-[min(85vw,22rem)] sm:basis-[28rem] md:basis-[30rem] lg:basis-[32rem]"
-            >
-              <Skeleton className="aspect-video w-full rounded-xl" />
             </li>
           ))}
         </ul>
@@ -194,26 +169,6 @@ export function ListPageSkeleton({
         <MovieGridSkeleton count={12} showTitle={false} />
       </div>
     </main>
-  );
-}
-
-/** @deprecated Prefer ListPageSkeleton — kept for any leftover imports. */
-export function ListPageHeaderSkeleton() {
-  return (
-    <div className="border-b border-cream/8 bg-stage/30">
-      <div className={cn("w-full py-10 sm:py-12", PAGE_GUTTER)}>
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <Skeleton className="h-10 w-48 sm:h-14 sm:w-64" />
-            <Skeleton className="mt-3 h-4 w-56" />
-          </div>
-          <div className="flex gap-2">
-            <Skeleton className="h-8 w-24 rounded-full" />
-            <Skeleton className="h-8 w-24 rounded-full" />
-          </div>
-        </div>
-      </div>
-    </div>
   );
 }
 

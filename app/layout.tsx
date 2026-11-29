@@ -41,10 +41,6 @@ export const metadata: Metadata = {
     template: "%s · FrameOne",
   },
   description: "Discover movies with a cinematic UI.",
-  icons: {
-    icon: "/brand/logo-dark.png",
-    apple: "/brand/logo-dark.png",
-  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
