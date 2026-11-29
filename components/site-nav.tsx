@@ -262,11 +262,11 @@ export function SiteNav({ user }: SiteNavProps) {
     <>
       <header
         className={cn(
-          "site-header z-30 transition-[background-color,box-shadow,border-color,backdrop-filter] duration-300 ease-out",
+          "site-header z-30 border-b transition-[background-color,border-color,box-shadow,backdrop-filter] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]",
           onHome ? "fixed inset-x-0 top-0" : "sticky top-0",
           scrolled || !onHome
-            ? "border-b border-cream/10 bg-background/92 shadow-[0_12px_40px_-24px_rgba(0,0,0,0.95)] backdrop-blur-2xl backdrop-saturate-150"
-            : "border-b border-transparent bg-background/0",
+            ? "border-cream/10 bg-background/88 shadow-[0_18px_48px_-28px_rgba(0,0,0,0.9)] backdrop-blur-2xl backdrop-saturate-150"
+            : "border-transparent bg-linear-to-b from-background/70 via-background/35 to-transparent backdrop-blur-xl",
         )}
       >
         <div className="relative flex h-14 w-full items-center gap-3 px-5 sm:h-16 sm:gap-4 sm:px-6 lg:px-8 xl:px-10">
