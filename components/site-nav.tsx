@@ -50,7 +50,7 @@ const AUTH_PATHS = new Set([
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
 
-function useScrolled(threshold = 8) {
+function useScrolled(threshold = 24) {
   return useSyncExternalStore(
     (onStoreChange) => {
       const onScroll = () => onStoreChange();
@@ -63,7 +63,9 @@ function useScrolled(threshold = 8) {
 }
 
 /**
- * Responsive header nav — floating glass bar that densifies on scroll.
+ * Floating header — logo left, glass nav pill center, account chip right.
+ * On scroll the logo and right actions tuck away; the center pill keeps a
+ * compact account control so nothing important is lost.
  * Hidden on auth screens so the split layout can own the viewport.
  */
 export function SiteNav({ user }: SiteNavProps) {
@@ -258,22 +260,29 @@ export function SiteNav({ user }: SiteNavProps) {
         )
       : null;
 
+  const floatChip =
+    "border border-cream/12 bg-black/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_12px_36px_-18px_rgba(0,0,0,0.85)] backdrop-blur-xl backdrop-saturate-150";
+
   return (
     <>
       <header
         className={cn(
-          "site-header z-30 border-b transition-[background-color,border-color,box-shadow,backdrop-filter] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]",
+          "site-header pointer-events-none z-30",
           onHome ? "fixed inset-x-0 top-0" : "sticky top-0",
-          scrolled || !onHome
-            ? "border-cream/10 bg-background/88 shadow-[0_18px_48px_-28px_rgba(0,0,0,0.9)] backdrop-blur-2xl backdrop-saturate-150"
-            : "border-transparent bg-linear-to-b from-background/70 via-background/35 to-transparent backdrop-blur-xl",
         )}
       >
-        <div className="relative flex h-14 w-full items-center gap-3 px-5 sm:h-16 sm:gap-4 sm:px-6 lg:px-8 xl:px-10">
+        <div className="pointer-events-auto relative grid h-16 w-full grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 pt-[max(0.5rem,env(safe-area-inset-top))] sm:h-[4.25rem] sm:px-5 lg:px-6">
           <Link
             href="/"
-            className="group inline-flex h-full min-w-0 shrink items-center transition-opacity hover:opacity-90"
+            className={cn(
+              "group z-10 inline-flex min-w-0 shrink items-center justify-self-start transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:opacity-90",
+              scrolled
+                ? "pointer-events-none -translate-y-1 opacity-0"
+                : "opacity-100",
+            )}
             aria-label="FrameOne home"
+            aria-hidden={scrolled}
+            tabIndex={scrolled ? -1 : undefined}
           >
             <BrandLogo
               size="sm"
@@ -283,128 +292,170 @@ export function SiteNav({ user }: SiteNavProps) {
             />
           </Link>
 
-          {/* Desktop — browse pill stays primary; shelves sit quieter beside it */}
-          <div className="ml-auto hidden items-center gap-2.5 md:flex lg:gap-3">
-            <nav
-              aria-label="Main navigation"
-              className="flex items-center gap-1"
-            >
-              <div className="glass-chip flex items-center gap-0.5 rounded-full p-1">
-                {browseLinks.map((link) => (
+          {/* Desktop — floating center pill (keeps a compact account when scrolled) */}
+          <nav
+            aria-label="Main navigation"
+            className={cn(
+              "hidden items-center gap-0.5 rounded-full p-1 md:flex",
+              floatChip,
+            )}
+          >
+            {browseLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={isActive(link.href) ? "page" : undefined}
+                className={cn(
+                  "rounded-full px-3.5 py-1.5 text-[13px] font-medium tracking-wide transition-[color,background-color,box-shadow] duration-300",
+                  isActive(link.href)
+                    ? "bg-cream/12 text-cream shadow-[0_8px_20px_-14px_rgba(0,0,0,0.8)]"
+                    : "text-cream/70 hover:bg-cream/[0.06] hover:text-cream",
+                )}
+              >
+                {link.label}
+              </Link>
+            ))}
+            {user
+              ? shelfLinks.map((link) => (
                   <Link
                     key={link.href}
                     href={link.href}
                     aria-current={isActive(link.href) ? "page" : undefined}
                     className={cn(
-                      "relative rounded-full px-3.5 py-1.5 text-[13px] font-medium tracking-wide text-shadow-sm transition-[color,background-color,box-shadow] duration-300",
+                      "hidden rounded-full px-3 py-1.5 text-[13px] font-medium tracking-wide transition-[color,background-color] duration-300 xl:inline-flex",
                       isActive(link.href)
-                        ? "bg-amber/18 text-amber shadow-[0_8px_24px_-14px_color-mix(in_srgb,var(--amber)_55%,transparent)]"
-                        : "text-cream/85 hover:bg-cream/[0.08] hover:text-cream",
+                        ? "bg-cream/12 text-cream"
+                        : "text-cream/70 hover:bg-cream/[0.06] hover:text-cream",
                     )}
                   >
                     {link.label}
                   </Link>
-                ))}
-              </div>
-              {user ? (
-                <div className="ml-0.5 flex items-center gap-0.5">
-                  {shelfLinks.map((link) => (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      aria-current={isActive(link.href) ? "page" : undefined}
-                      className={cn(
-                        "rounded-full px-2 py-1.5 text-[12px] font-medium tracking-wide transition-colors duration-300 lg:px-2.5",
-                        isActive(link.href)
-                          ? "text-amber"
-                          : "text-cream/70 hover:text-cream",
-                      )}
-                    >
-                      {link.label}
-                    </Link>
-                  ))}
-                </div>
-              ) : null}
-            </nav>
-
+                ))
+              : null}
             <Link
               href="/search"
               aria-label="Search movies"
               aria-current={pathname === "/search" ? "page" : undefined}
               className={cn(
-                "glass-chip group inline-flex size-9 items-center justify-center rounded-full text-cream/80 transition-[border-color,background-color,color,box-shadow] duration-300 hover:border-cream/25 hover:bg-cream/[0.08] hover:text-cream xl:h-9 xl:w-auto xl:gap-2 xl:px-3",
-                pathname === "/search" &&
-                  "border-amber/30 bg-amber/12 text-amber shadow-[0_0_24px_-12px_color-mix(in_srgb,var(--amber)_45%,transparent)]",
+                "inline-flex size-8 items-center justify-center rounded-full text-cream/70 transition-[color,background-color] hover:bg-cream/[0.08] hover:text-cream",
+                pathname === "/search" && "bg-cream/12 text-cream",
               )}
             >
-              <Search className="size-4 shrink-0" strokeWidth={1.75} />
-              <span className="hidden text-[13px] font-medium tracking-wide xl:inline">
-                Search
-              </span>
+              <Search className="size-4" strokeWidth={1.75} />
             </Link>
+            {scrolled ? (
+              user ? (
+                <Link
+                  href="/profile"
+                  aria-label="Profile"
+                  title={user.name ?? user.email ?? "Profile"}
+                  className="ml-0.5 inline-flex size-8 items-center justify-center rounded-full"
+                >
+                  <UserAvatar
+                    name={user.name}
+                    email={user.email}
+                    image={user.image}
+                    size="sm"
+                    className="size-7 border-cream/15"
+                  />
+                </Link>
+              ) : (
+                <Link
+                  href="/signup"
+                  className="ml-0.5 inline-flex min-h-8 items-center rounded-full bg-amber px-3 text-[12px] font-semibold text-[color:var(--on-amber)] transition-[background-color] hover:bg-(--amber-dim) hover:text-cream"
+                >
+                  Join
+                </Link>
+              )
+            ) : null}
+          </nav>
 
+          {/* Desktop — right actions (fade away on scroll; pill takes over) */}
+          <div
+            className={cn(
+              "z-10 hidden items-center justify-self-end gap-2 transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] md:flex",
+              scrolled
+                ? "pointer-events-none translate-y-1 opacity-0"
+                : "opacity-100",
+            )}
+            aria-hidden={scrolled}
+          >
             {user ? (
               <Link
                 href="/profile"
                 aria-label="Profile"
                 title={user.name ?? user.email ?? "Profile"}
-                className="group inline-flex size-9 shrink-0 items-center justify-center rounded-full outline-none transition-[box-shadow,transform] duration-300 hover:scale-[1.03] hover:ring-2 hover:ring-amber/35 hover:ring-offset-2 hover:ring-offset-background focus-visible:ring-2 focus-visible:ring-amber/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                tabIndex={scrolled ? -1 : undefined}
+                className={cn(
+                  "group inline-flex size-10 shrink-0 items-center justify-center rounded-2xl outline-none transition-[box-shadow,transform] duration-300 hover:scale-[1.03] focus-visible:ring-2 focus-visible:ring-amber/40",
+                  floatChip,
+                )}
               >
                 <UserAvatar
                   name={user.name}
                   email={user.email}
                   image={user.image}
                   size="sm"
-                  className="size-9 border-cream/15 transition-[border-color] duration-300 group-hover:border-amber/50"
+                  className="size-7 border-cream/15 transition-[border-color] duration-300 group-hover:border-amber/50"
                 />
               </Link>
             ) : (
-              <div className="flex items-center gap-2">
+              <>
                 <Link
                   href="/signin"
-                  className="rounded-full px-3 py-1.5 text-[13px] font-medium tracking-wide text-cream/65 transition-colors duration-300 hover:text-cream"
+                  tabIndex={scrolled ? -1 : undefined}
+                  className={cn(
+                    "rounded-full px-3.5 py-2 text-[13px] font-medium tracking-wide text-cream/75 transition-[color,background-color] hover:text-cream",
+                    floatChip,
+                  )}
                 >
                   Sign in
                 </Link>
                 <Link
                   href="/signup"
-                  className="cta-shine group relative inline-flex min-h-9 items-center overflow-hidden rounded-full bg-amber px-4 text-[13px] font-semibold tracking-wide text-[color:var(--on-amber)] transition-[background-color,box-shadow,transform] duration-300 hover:bg-(--amber-dim) hover:text-cream hover:shadow-[0_12px_36px_-14px_color-mix(in_srgb,var(--amber)_70%,transparent)] active:scale-[0.98]"
+                  tabIndex={scrolled ? -1 : undefined}
+                  className="cta-shine group relative inline-flex min-h-10 items-center overflow-hidden rounded-full bg-amber px-4 text-[13px] font-semibold tracking-wide text-[color:var(--on-amber)] transition-[background-color,box-shadow,transform] duration-300 hover:bg-(--amber-dim) hover:text-cream hover:shadow-[0_12px_36px_-14px_color-mix(in_srgb,var(--amber)_70%,transparent)] active:scale-[0.98]"
                 >
                   <span className="cta-shine-beam pointer-events-none absolute inset-0" />
                   <span className="relative">Join free</span>
                 </Link>
-              </div>
+              </>
             )}
           </div>
 
-          {/* Mobile */}
-          <div className="ml-auto flex items-center gap-1.5 md:hidden">
+          {/* Mobile — floating action cluster */}
+          <div
+            className={cn(
+              "z-10 flex items-center justify-self-end gap-0.5 rounded-full p-1 md:hidden",
+              floatChip,
+            )}
+          >
             <Link
               href="/search"
               aria-label="Search movies"
-              className="inline-flex size-10 items-center justify-center rounded-full text-cream/70 transition-[color,background-color] hover:bg-cream/[0.05] hover:text-cream"
+              className="inline-flex size-9 items-center justify-center rounded-full text-cream/75 transition-[color,background-color] hover:bg-cream/[0.08] hover:text-cream"
             >
-              <Search className="h-5 w-5" strokeWidth={1.75} />
+              <Search className="h-4 w-4" strokeWidth={1.75} />
             </Link>
             {user ? (
               <Link
                 href="/profile"
                 aria-label="Profile"
                 title={user.name ?? user.email ?? "Profile"}
-                className="group inline-flex size-9 shrink-0 items-center justify-center rounded-full outline-none transition-[box-shadow] duration-300 hover:ring-2 hover:ring-amber/35 hover:ring-offset-2 hover:ring-offset-background focus-visible:ring-2 focus-visible:ring-amber/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                className="inline-flex size-9 items-center justify-center rounded-full"
               >
                 <UserAvatar
                   name={user.name}
                   email={user.email}
                   image={user.image}
                   size="sm"
-                  className="size-9 border-cream/15 transition-[border-color] group-hover:border-amber/50"
+                  className="size-7 border-cream/15"
                 />
               </Link>
             ) : (
               <Link
                 href="/signup"
-                className="cta-shine group relative mr-0.5 inline-flex min-h-8 items-center overflow-hidden rounded-full bg-amber px-3 text-xs font-semibold text-[color:var(--on-amber)] transition-[background-color,box-shadow] hover:bg-(--amber-dim) hover:text-cream"
+                className="cta-shine group relative mr-0.5 inline-flex min-h-8 items-center overflow-hidden rounded-full bg-amber px-3 text-xs font-semibold text-[color:var(--on-amber)] transition-[background-color] hover:bg-(--amber-dim) hover:text-cream"
               >
                 <span className="cta-shine-beam pointer-events-none absolute inset-0" />
                 <span className="relative">Join</span>
@@ -416,9 +467,9 @@ export function SiteNav({ user }: SiteNavProps) {
               aria-label="Open menu"
               aria-expanded={open}
               onClick={() => setOpen(true)}
-              className="inline-flex size-10 items-center justify-center rounded-full text-cream/70 transition-[color,background-color] hover:bg-cream/[0.05] hover:text-cream"
+              className="inline-flex size-9 items-center justify-center rounded-full text-cream/75 transition-[color,background-color] hover:bg-cream/[0.08] hover:text-cream"
             >
-              <Menu className="h-5 w-5" strokeWidth={1.75} />
+              <Menu className="h-4 w-4" strokeWidth={1.75} />
             </button>
           </div>
         </div>
