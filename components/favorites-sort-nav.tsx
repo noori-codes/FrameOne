@@ -1,5 +1,7 @@
-import Link from "next/link";
-import { cn } from "@/lib/utils";
+import {
+  ShelfFilterChip,
+  ShelfFilterGroup,
+} from "@/components/shelf-filter-chip";
 
 export type FavoritesSort = "recent" | "rating" | "title";
 
@@ -22,31 +24,21 @@ type FavoritesSortNavProps = {
 
 export function FavoritesSortNav({ active }: FavoritesSortNavProps) {
   return (
-    <nav
-      aria-label="Sort favorites"
-      className="glass-chip inline-flex flex-wrap gap-1 rounded-full p-1"
-    >
+    <ShelfFilterGroup label="Sort favorites">
       {SORTS.map((sort) => {
         const href =
           sort.id === "recent" ? "/favorites" : `/favorites?sort=${sort.id}`;
-        const isActive = sort.id === active;
 
         return (
-          <Link
+          <ShelfFilterChip
             key={sort.id}
             href={href}
-            aria-current={isActive ? "page" : undefined}
-            className={cn(
-              "rounded-full px-3.5 py-1.5 text-sm transition-[background-color,color] duration-300",
-              isActive
-                ? "bg-cream/10 text-cream"
-                : "text-cream/45 hover:text-cream/80",
-            )}
+            active={sort.id === active}
           >
             {sort.label}
-          </Link>
+          </ShelfFilterChip>
         );
       })}
-    </nav>
+    </ShelfFilterGroup>
   );
 }

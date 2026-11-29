@@ -50,52 +50,48 @@ export function GenreSplitLayout({
             fill
             priority
             sizes="100vw"
-            className="absolute inset-0 -z-20 object-cover object-center opacity-45"
+            className="absolute inset-0 -z-20 object-cover object-center opacity-40"
           />
         ) : null}
         <div
           aria-hidden
-          className="absolute inset-0 -z-10 bg-linear-to-t from-background via-background/75 to-background/45"
-        />
-        <div
-          aria-hidden
-          className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_30%_0%,color-mix(in_srgb,var(--amber)_14%,transparent),transparent_50%)]"
+          className="absolute inset-0 -z-10 bg-linear-to-t from-background via-background/80 to-background/50"
         />
 
         <div className={cn("relative pt-6 pb-5", PAGE_GUTTER)}>
           <Link
             href="/genres"
-            className="inline-flex items-center gap-2 text-sm text-cream/70 transition-colors hover:text-amber"
+            className="inline-flex items-center gap-2 text-sm text-cream/65 transition-colors hover:text-cream"
           >
             <ArrowLeft className="size-4" aria-hidden />
             All genres
           </Link>
-          <h1 className="mt-4 font-display text-5xl leading-[0.9] tracking-tight text-cream drop-shadow-[0_8px_28px_rgba(0,0,0,0.55)] sm:text-6xl">
+          <h1 className="mt-4 font-display text-4xl leading-[0.9] tracking-tight text-cream sm:text-5xl">
             {title}
           </h1>
-          <p className="mt-3 max-w-lg text-sm leading-relaxed text-cream/70">
+          <p className="mt-3 max-w-lg text-sm leading-relaxed text-cream/55">
             {description}
           </p>
-          <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-cream/55">
-            <span className="inline-flex items-center gap-2 rounded-full border border-cream/15 bg-black/35 px-3 py-1.5 backdrop-blur-md">
+          <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-cream/50">
+            <span className="inline-flex items-center gap-2 rounded-lg border border-cream/12 bg-black/30 px-3 py-1.5">
               <Clapperboard className="size-3.5 text-amber" aria-hidden />
               {totalResults.toLocaleString()} titles
             </span>
-            <span>·</span>
+            <span className="text-cream/25">·</span>
             <span>{selectionLabel}</span>
           </div>
           {featuredMovie && featuredHref ? (
             <Link
               href={featuredHref}
-              className="mt-4 inline-flex text-[11px] font-semibold tracking-[0.16em] text-amber uppercase transition-opacity hover:opacity-80"
+              className="mt-4 inline-flex text-sm text-cream/70 transition-colors hover:text-amber"
             >
-              Featured · {featuredMovie.title}
+              Cover · {featuredMovie.title}
             </Link>
           ) : null}
         </div>
         <div
           className={cn(
-            "relative sticky top-14 z-20 border-t border-cream/8 bg-background/85 py-3 backdrop-blur-2xl sm:top-16",
+            "relative sticky top-14 z-20 border-t border-cream/8 bg-background/90 py-3 backdrop-blur-xl sm:top-16",
             PAGE_GUTTER,
           )}
         >
@@ -136,35 +132,35 @@ export function GenreSplitLayout({
             <div className="relative z-10 flex h-full flex-col px-6 py-8 xl:px-8 xl:py-10">
               <Link
                 href="/genres"
-                className="inline-flex w-fit items-center gap-2 text-sm text-cream/75 transition-colors duration-300 hover:text-amber"
+                className="inline-flex w-fit items-center gap-2 text-sm text-cream/70 transition-colors duration-300 hover:text-cream"
               >
                 <ArrowLeft className="size-4" aria-hidden />
                 All genres
               </Link>
 
-              <h1 className="mt-8 font-display text-5xl leading-[0.88] tracking-tight wrap-break-word text-cream drop-shadow-[0_10px_32px_rgba(0,0,0,0.65)] xl:text-6xl">
+              <h1 className="mt-8 font-display text-4xl leading-[0.9] tracking-tight wrap-break-word text-cream xl:text-5xl">
                 {title}
               </h1>
-              <p className="mt-4 text-sm leading-relaxed text-cream/75 drop-shadow-[0_4px_16px_rgba(0,0,0,0.55)]">
+              <p className="mt-4 text-sm leading-relaxed text-cream/60">
                 {description}
               </p>
 
-              <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-cream/60">
-                <span className="inline-flex items-center gap-2 rounded-full border border-cream/15 bg-black/40 px-3 py-1.5 backdrop-blur-md">
+              <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-cream/50">
+                <span className="inline-flex items-center gap-2 rounded-lg border border-cream/12 bg-black/35 px-3 py-1.5 backdrop-blur-md">
                   <Clapperboard className="size-3.5 text-amber" aria-hidden />
                   {totalResults.toLocaleString()} titles
                 </span>
-                <span className="text-cream/30">·</span>
+                <span className="text-cream/25">·</span>
                 <span className="tracking-wide">{selectionLabel}</span>
               </div>
 
               {featuredMovie && featuredHref ? (
                 <Link
                   href={featuredHref}
-                  className="mt-5 inline-flex max-w-full flex-col gap-0.5 rounded-xl border border-cream/12 bg-black/35 px-3.5 py-2.5 backdrop-blur-md transition-[border-color,background-color] duration-300 hover:border-amber/35 hover:bg-black/50"
+                  className="title-detail-card mt-5 inline-flex max-w-full flex-col gap-0.5 rounded-xl px-3.5 py-2.5 transition-[border-color] duration-300 hover:border-cream/20"
                 >
                   <span className="text-[10px] font-semibold tracking-[0.18em] text-amber uppercase">
-                    Cover title
+                    Cover
                   </span>
                   <span className="line-clamp-2 text-sm font-medium text-cream">
                     {featuredMovie.title}
@@ -175,10 +171,10 @@ export function GenreSplitLayout({
               <div className="mt-6 shrink-0">{sortNav}</div>
 
               <div className="mt-5 min-h-0 flex-1 overflow-y-auto pr-1 [-ms-overflow-style:none] [scrollbar-width:thin]">
-                <p className="mb-2.5 text-[10px] font-semibold tracking-[0.2em] text-cream/45 uppercase">
+                <p className="mb-2.5 text-[10px] font-semibold tracking-[0.18em] text-cream/40 uppercase">
                   Genres
                 </p>
-                <div className="rounded-2xl border border-cream/10 bg-black/35 p-1.5 backdrop-blur-md">
+                <div className="title-detail-card rounded-2xl p-1.5">
                   {genreNav}
                 </div>
               </div>

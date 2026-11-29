@@ -1,19 +1,28 @@
 import Image from "next/image";
+import { cn } from "@/lib/utils";
 
 type ListHeaderMosaicProps = {
   sources: string[];
+  /** Sit inside SecondaryHero inset stage (lighter scrim; stage owns the rest). */
+  inset?: boolean;
 };
 
 /**
- * Bold poster collage for list headers — sharp art + heavy scrim, not mid-blur wallpaper.
+ * Poster collage for list / shelf heroes — sharp art, quiet scrim.
  */
-export function ListHeaderMosaic({ sources }: ListHeaderMosaicProps) {
+export function ListHeaderMosaic({
+  sources,
+  inset = false,
+}: ListHeaderMosaicProps) {
   if (sources.length === 0) return null;
 
   return (
     <div
       aria-hidden
-      className="absolute inset-0 -z-20 overflow-hidden"
+      className={cn(
+        "absolute inset-0 overflow-hidden",
+        inset ? "z-0" : "-z-20",
+      )}
     >
       <div className="absolute inset-0 flex items-center justify-center gap-2 sm:gap-3">
         {sources.map((src, i) => (
@@ -35,8 +44,14 @@ export function ListHeaderMosaic({ sources }: ListHeaderMosaicProps) {
           </div>
         ))}
       </div>
-      <div className="absolute inset-0 bg-linear-to-b from-background/55 via-background/82 to-background" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_20%,color-mix(in_srgb,var(--amber)_12%,transparent),transparent_55%)]" />
+      {inset ? (
+        <div className="absolute inset-0 bg-background/35" />
+      ) : (
+        <>
+          <div className="absolute inset-0 bg-linear-to-b from-background/55 via-background/82 to-background" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_20%,color-mix(in_srgb,var(--amber)_12%,transparent),transparent_55%)]" />
+        </>
+      )}
     </div>
   );
 }

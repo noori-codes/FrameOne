@@ -14,6 +14,7 @@ type GenreChipsProps = {
 
 /**
  * Genre switcher — horizontal rail or vertical sidebar list.
+ * Soft cream active state to match ShelfFilterChip (soft tone).
  */
 export function GenreChips({
   genres,
@@ -46,19 +47,19 @@ export function GenreChips({
               href={href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "font-medium tracking-wide transition-[color,background-color,box-shadow,border-color] duration-300",
+                "font-medium tracking-wide transition-[color,background-color] duration-300",
                 vertical
                   ? cn(
                       "flex w-full items-center rounded-xl px-3 py-2 text-sm",
                       active
-                        ? "bg-amber/12 text-amber shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--amber)_22%,transparent)]"
-                        : "text-cream/55 hover:bg-cream/[0.04] hover:text-cream",
+                        ? "bg-cream/10 text-cream"
+                        : "text-cream/50 hover:bg-cream/[0.04] hover:text-cream",
                     )
                   : cn(
                       "inline-flex rounded-full px-3.5 py-1.5 text-[13px]",
                       active
-                        ? "bg-amber/15 text-amber shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--amber)_28%,transparent)]"
-                        : "border border-cream/10 bg-cream/[0.03] text-cream/55 hover:border-cream/20 hover:bg-cream/[0.06] hover:text-cream",
+                        ? "bg-cream/10 text-cream"
+                        : "border border-cream/10 bg-cream/[0.03] text-cream/50 hover:border-cream/20 hover:text-cream",
                     ),
               )}
             >

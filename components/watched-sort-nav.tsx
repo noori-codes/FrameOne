@@ -1,9 +1,11 @@
-import Link from "next/link";
 import {
   type WatchedRange,
   watchedListHref,
 } from "@/components/watched-range-nav";
-import { cn } from "@/lib/utils";
+import {
+  ShelfFilterChip,
+  ShelfFilterGroup,
+} from "@/components/shelf-filter-chip";
 
 export type WatchedSort = "recent" | "title";
 
@@ -29,30 +31,16 @@ export function WatchedSortNav({
   range = "all",
 }: WatchedSortNavProps) {
   return (
-    <nav
-      aria-label="Sort watched"
-      className="glass-chip inline-flex flex-wrap gap-1 rounded-full p-1"
-    >
-      {SORTS.map((sort) => {
-        const href = watchedListHref(sort.id, range);
-        const isActive = sort.id === active;
-
-        return (
-          <Link
-            key={sort.id}
-            href={href}
-            aria-current={isActive ? "page" : undefined}
-            className={cn(
-              "rounded-full px-3.5 py-1.5 text-sm transition-[background-color,color] duration-300",
-              isActive
-                ? "bg-cream/10 text-cream"
-                : "text-cream/45 hover:text-cream/80",
-            )}
-          >
-            {sort.label}
-          </Link>
-        );
-      })}
-    </nav>
+    <ShelfFilterGroup label="Sort watched">
+      {SORTS.map((sort) => (
+        <ShelfFilterChip
+          key={sort.id}
+          href={watchedListHref(sort.id, range)}
+          active={sort.id === active}
+        >
+          {sort.label}
+        </ShelfFilterChip>
+      ))}
+    </ShelfFilterGroup>
   );
 }

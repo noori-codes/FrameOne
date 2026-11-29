@@ -14,6 +14,16 @@ import {
 import { LinkPendingOverlay } from "@/components/link-pending-overlay";
 import { MovieCard } from "@/components/movie-card";
 import {
+  ShelfFilterChip,
+  ShelfFilterGroup,
+} from "@/components/shelf-filter-chip";
+import {
+  DETAIL_INSET,
+  INSET_STAGE,
+  PAGE_GUTTER,
+  SHELF_POSTER_GRID,
+} from "@/lib/layout";
+import {
   backdropUrl,
   mediaPath,
   posterUrl,
@@ -299,139 +309,132 @@ export function SearchExperience({
     inputRef.current?.focus();
   }
 
-  const gridClass =
-    "grid grid-cols-2 gap-x-5 gap-y-9 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-10 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7";
+  const gridClass = SHELF_POSTER_GRID;
 
   return (
     <main className="relative flex min-h-dvh w-full flex-1 flex-col bg-background">
-      {/* Atmosphere + sticky search */}
-      <header className="relative isolate overflow-hidden border-b border-cream/8">
-        {atmosphere ? (
-          <Image
-            src={atmosphere}
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-            className="absolute inset-0 -z-20 object-cover object-[center_22%] opacity-35"
-          />
-        ) : null}
-        <div
-          aria-hidden
-          className="absolute inset-0 -z-10 bg-linear-to-b from-background/55 via-background/85 to-background"
-        />
-        <div
-          aria-hidden
-          className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_0%,color-mix(in_srgb,var(--amber)_14%,transparent),transparent_55%)]"
-        />
-
-        <div className="relative mx-auto flex w-full max-w-3xl flex-col items-center px-5 pt-8 pb-7 text-center sm:px-8 sm:pt-10 sm:pb-9 lg:px-12 xl:px-16">
-          <p className="text-[10px] font-semibold tracking-[0.24em] text-amber uppercase">
-            Discover
-          </p>
-          <h1 className="mt-2 font-display text-5xl leading-[0.9] tracking-tight text-cream sm:text-6xl lg:text-7xl">
-            Search
-          </h1>
-
-          <label className="relative mt-6 block w-full sm:mt-8">
-            <span className="sr-only">Search titles</span>
-            <SearchIcon
-              className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-cream/40 sm:left-5 sm:size-5"
+      <div
+        className={cn("w-full pt-3 pb-3 sm:pt-3.5 sm:pb-4", DETAIL_INSET)}
+      >
+        <header className={cn(INSET_STAGE, "min-h-[min(42vh,380px)]")}>
+          {atmosphere ? (
+            <Image
+              src={atmosphere}
+              alt=""
+              fill
+              priority
+              sizes="100vw"
+              className="absolute inset-0 object-cover object-[center_22%] opacity-40"
+            />
+          ) : (
+            <div
               aria-hidden
+              className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,color-mix(in_srgb,var(--amber)_14%,transparent),transparent_52%)]"
             />
-            <input
-              ref={inputRef}
-              type="search"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Titles, shows, anything…"
-              autoFocus
-              autoComplete="off"
-              autoCorrect="off"
-              spellCheck={false}
-              enterKeyHint="search"
-              aria-busy={searching || loadingMore}
-              className={cn(
-                "search-field w-full rounded-full border border-cream/15 bg-black/45 py-3.5 pl-11 text-left text-sm text-cream outline-none backdrop-blur-md transition-[border-color,box-shadow,background-color] duration-300 placeholder:text-cream/30 focus:border-amber/45 focus:bg-black/55 focus:shadow-[0_0_0_4px_color-mix(in_srgb,var(--amber)_14%,transparent)] sm:py-4 sm:pl-14 sm:text-base",
-                input || searching ? "pr-14" : "pr-5",
-              )}
-            />
-            <span className="pointer-events-none absolute top-1/2 right-2.5 flex -translate-y-1/2 items-center gap-1 sm:right-3">
-              {searching ? (
-                <Loader2
-                  className="size-4 animate-spin text-amber/80"
-                  aria-hidden
-                />
-              ) : null}
-              {input ? (
-                <button
-                  type="button"
-                  aria-label="Clear search"
-                  onClick={clearSearch}
-                  className="pointer-events-auto flex size-9 items-center justify-center rounded-full text-cream/45 transition-[color,background-color] hover:bg-cream/10 hover:text-cream/85"
-                >
-                  <X className="size-4" />
-                </button>
-              ) : null}
-            </span>
-          </label>
+          )}
+          <div
+            aria-hidden
+            className="absolute inset-0 bg-linear-to-t from-background via-background/60 to-background/25"
+          />
+          <div className="film-grain absolute inset-0" />
 
-          {!query && genres.length > 0 ? (
-            <nav
-              aria-label="Browse genres"
-              className="mt-5 flex flex-wrap justify-center gap-2 sm:mt-6"
-            >
-              {genres.map((genre, i) => (
-                <Link
-                  key={genre.id}
-                  href={`/genres/${genre.id}`}
-                  className={cn(
-                    "rounded-md border px-3.5 py-1.5 text-[12px] font-medium tracking-wide backdrop-blur-md transition-[border-color,background-color,color,transform] duration-300 hover:-translate-y-0.5",
-                    i % 3 === 0
-                      ? "border-amber/25 bg-amber/10 text-amber/90 hover:border-amber/45 hover:bg-amber/15"
-                      : i % 3 === 1
-                        ? "border-cream/18 bg-cream/[0.06] text-cream/80 hover:border-cream/35 hover:text-cream"
-                        : "border-cream/12 bg-black/40 text-cream/70 hover:border-amber/35 hover:text-amber",
-                  )}
-                >
-                  {genre.name}
-                </Link>
-              ))}
-            </nav>
-          ) : null}
-
-          {query ? (
-            <p
-              className="mt-5 text-sm text-cream/55"
-              role="status"
-              aria-live="polite"
-            >
-              {searching && results.length === 0 ? (
-                <span className="inline-flex items-center gap-2">
-                  <Loader2 className="size-3.5 animate-spin" aria-hidden />
-                  Searching…
-                </span>
-              ) : totalResults > 0 ? (
-                <>
-                  <span className="text-cream/80">
-                    {results.length.toLocaleString()}
-                  </span>
-                  {` of ${totalResults.toLocaleString()} matches for `}
-                  <span className="text-cream/85">&ldquo;{query}&rdquo;</span>
-                </>
-              ) : !searching ? (
-                <>
-                  No matches for{" "}
-                  <span className="text-cream/85">&ldquo;{query}&rdquo;</span>
-                  {" — try a shorter title or check the spelling."}
-                </>
-              ) : null}
+          <div className="relative z-10 mx-auto flex w-full max-w-2xl flex-col px-5 pt-14 pb-8 sm:px-8 sm:pt-16 sm:pb-10 lg:px-10">
+            <p className="text-[10px] font-semibold tracking-[0.2em] text-amber uppercase">
+              Discover
             </p>
-          ) : null}
-        </div>
-      </header>
+            <h1 className="mt-2 font-display text-4xl leading-[0.9] tracking-tight text-cream sm:text-5xl lg:text-6xl">
+              Search
+            </h1>
 
-      <div className="relative w-full flex-1 px-5 py-8 sm:px-8 sm:py-10 lg:px-12 xl:px-16">
+            <label className="relative mt-6 block w-full sm:mt-7">
+              <span className="sr-only">Search titles</span>
+              <SearchIcon
+                className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-cream/40 sm:left-5 sm:size-5"
+                aria-hidden
+              />
+              <input
+                ref={inputRef}
+                type="search"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="Titles, shows, anything…"
+                autoFocus
+                autoComplete="off"
+                autoCorrect="off"
+                spellCheck={false}
+                enterKeyHint="search"
+                aria-busy={searching || loadingMore}
+                className={cn(
+                  "search-field w-full rounded-full border border-cream/15 bg-black/45 py-3.5 pl-11 text-left text-sm text-cream outline-none backdrop-blur-md transition-[border-color,box-shadow,background-color] duration-300 placeholder:text-cream/30 focus:border-amber/45 focus:bg-black/55 focus:shadow-[0_0_0_4px_color-mix(in_srgb,var(--amber)_14%,transparent)] sm:py-4 sm:pl-14 sm:text-base",
+                  input || searching ? "pr-14" : "pr-5",
+                )}
+              />
+              <span className="pointer-events-none absolute top-1/2 right-2.5 flex -translate-y-1/2 items-center gap-1 sm:right-3">
+                {searching ? (
+                  <Loader2
+                    className="size-4 animate-spin text-amber/80"
+                    aria-hidden
+                  />
+                ) : null}
+                {input ? (
+                  <button
+                    type="button"
+                    aria-label="Clear search"
+                    onClick={clearSearch}
+                    className="pointer-events-auto flex size-9 items-center justify-center rounded-full text-cream/45 transition-[color,background-color] hover:bg-cream/10 hover:text-cream/85"
+                  >
+                    <X className="size-4" />
+                  </button>
+                ) : null}
+              </span>
+            </label>
+
+            {!query && genres.length > 0 ? (
+              <ShelfFilterGroup
+                label="Browse genres"
+                className="mt-5 flex-wrap justify-start sm:mt-6"
+              >
+                {genres.map((genre) => (
+                  <ShelfFilterChip key={genre.id} href={`/genres/${genre.id}`}>
+                    {genre.name}
+                  </ShelfFilterChip>
+                ))}
+              </ShelfFilterGroup>
+            ) : null}
+
+            {query ? (
+              <p
+                className="mt-5 text-sm text-cream/55"
+                role="status"
+                aria-live="polite"
+              >
+                {searching && results.length === 0 ? (
+                  <span className="inline-flex items-center gap-2">
+                    <Loader2 className="size-3.5 animate-spin" aria-hidden />
+                    Searching…
+                  </span>
+                ) : totalResults > 0 ? (
+                  <>
+                    <span className="text-cream/80">
+                      {results.length.toLocaleString()}
+                    </span>
+                    {` of ${totalResults.toLocaleString()} matches for `}
+                    <span className="text-cream/85">&ldquo;{query}&rdquo;</span>
+                  </>
+                ) : !searching ? (
+                  <>
+                    No matches for{" "}
+                    <span className="text-cream/85">&ldquo;{query}&rdquo;</span>
+                    {" — try a shorter title or check the spelling."}
+                  </>
+                ) : null}
+              </p>
+            ) : null}
+          </div>
+        </header>
+      </div>
+
+      <div className={cn("relative w-full flex-1 py-8 sm:py-10", PAGE_GUTTER)}>
         {error && results.length === 0 && query ? (
           <div
             className="mb-8 rounded-2xl border border-red-400/20 bg-red-500/10 px-5 py-4"
@@ -477,7 +480,7 @@ export function SearchExperience({
               return (
                 <section
                   aria-labelledby="search-spotlight-heading"
-                  className="relative overflow-hidden rounded-2xl border border-cream/10 bg-stage"
+                  className="relative overflow-hidden rounded-[1.35rem] bg-stage ring-1 ring-cream/10 sm:rounded-[1.5rem]"
                 >
                   <div className="relative min-h-[16rem] sm:min-h-[18rem]">
                     {spotlightBackdrop ? (
@@ -731,7 +734,7 @@ export function SearchExperience({
             {featured ? (
               <Link
                 href={mediaPath(featured.mediaType, featured.id)}
-                className="group relative mb-10 flex min-h-[12rem] overflow-hidden rounded-2xl border border-cream/10 sm:min-h-[14rem] lg:min-h-[16rem]"
+                className="group relative mb-10 flex min-h-[12rem] overflow-hidden rounded-[1.35rem] ring-1 ring-cream/10 sm:min-h-[14rem] sm:rounded-[1.5rem] lg:min-h-[16rem]"
               >
                 {(featured.backdrop_path || featured.poster_path) && (
                   <Image

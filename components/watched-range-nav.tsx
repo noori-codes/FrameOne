@@ -1,5 +1,7 @@
-import Link from "next/link";
-import { cn } from "@/lib/utils";
+import {
+  ShelfFilterChip,
+  ShelfFilterGroup,
+} from "@/components/shelf-filter-chip";
 
 export type WatchedRange = "all" | "week" | "month";
 export type WatchedListSort = "recent" | "title";
@@ -48,28 +50,16 @@ type WatchedRangeNavProps = {
 
 export function WatchedRangeNav({ active, sort }: WatchedRangeNavProps) {
   return (
-    <nav
-      aria-label="Diary range"
-      className="glass-chip inline-flex flex-wrap gap-1 rounded-full p-1"
-    >
-      {RANGES.map((range) => {
-        const isActive = range.id === active;
-        return (
-          <Link
-            key={range.id}
-            href={watchedListHref(sort, range.id)}
-            aria-current={isActive ? "page" : undefined}
-            className={cn(
-              "rounded-full px-3.5 py-1.5 text-sm transition-[background-color,color] duration-300",
-              isActive
-                ? "bg-cream/10 text-cream"
-                : "text-cream/45 hover:text-cream/80",
-            )}
-          >
-            {range.label}
-          </Link>
-        );
-      })}
-    </nav>
+    <ShelfFilterGroup label="Diary range">
+      {RANGES.map((range) => (
+        <ShelfFilterChip
+          key={range.id}
+          href={watchedListHref(sort, range.id)}
+          active={range.id === active}
+        >
+          {range.label}
+        </ShelfFilterChip>
+      ))}
+    </ShelfFilterGroup>
   );
 }

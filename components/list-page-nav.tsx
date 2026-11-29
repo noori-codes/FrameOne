@@ -1,5 +1,7 @@
-import Link from "next/link";
-import { cn } from "@/lib/utils";
+import {
+  ShelfFilterChip,
+  ShelfFilterGroup,
+} from "@/components/shelf-filter-chip";
 
 type ListPageNavProps = {
   active: "favorites" | "watchlist" | "watched";
@@ -14,25 +16,17 @@ export function ListPageNav({ active }: ListPageNavProps) {
   ];
 
   return (
-    <nav
-      aria-label="Your lists"
-      className="glass-chip inline-flex flex-wrap rounded-full p-1"
-    >
+    <ShelfFilterGroup label="Your lists">
       {items.map((item) => (
-        <Link
+        <ShelfFilterChip
           key={item.id}
           href={item.href}
-          className={cn(
-            "rounded-full px-3.5 py-1.5 text-sm transition-[background-color,color,box-shadow] duration-300 sm:px-4",
-            active === item.id
-              ? "bg-amber text-[color:var(--on-amber)] shadow-[0_8px_24px_-12px_color-mix(in_srgb,var(--amber)_70%,transparent)]"
-              : "text-cream/55 hover:text-cream",
-          )}
-          aria-current={active === item.id ? "page" : undefined}
+          active={active === item.id}
+          tone="accent"
         >
           {item.label}
-        </Link>
+        </ShelfFilterChip>
       ))}
-    </nav>
+    </ShelfFilterGroup>
   );
 }

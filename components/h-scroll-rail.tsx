@@ -18,10 +18,23 @@ type HScrollRailProps = {
   trackClassName?: string;
   /** Stable length for overflow rechecks (e.g. cast count). */
   itemCount?: number;
+  /**
+   * Edge fade base — `stage` for glass cards, `background` for home rows.
+   */
+  fadeTone?: "stage" | "background";
+  /** Show the “Scroll for more →” cue at the start. Default true. */
+  showHint?: boolean;
+  /** Vertical anchor for overlay arrows (poster rows sit lower). */
+  controlsTopClassName?: string;
 };
 
 const navBtn =
-  "pointer-events-auto absolute top-[42%] z-10 flex size-9 -translate-y-1/2 items-center justify-center rounded-full border border-cream/18 bg-black/55 text-cream shadow-[0_12px_28px_-14px_rgba(0,0,0,0.9)] backdrop-blur-md transition-[border-color,color,background-color,opacity,transform] hover:border-amber/45 hover:bg-amber/15 hover:text-amber active:scale-95 disabled:pointer-events-none disabled:opacity-0 sm:size-10";
+  "pointer-events-auto absolute z-10 flex size-9 -translate-y-1/2 items-center justify-center rounded-full border border-cream/18 bg-black/55 text-cream shadow-[0_12px_28px_-14px_rgba(0,0,0,0.9)] backdrop-blur-md transition-[border-color,color,background-color,opacity,transform] hover:border-amber/45 hover:bg-amber/15 hover:text-amber active:scale-95 disabled:pointer-events-none disabled:opacity-0 sm:size-10";
+
+const fadeFrom = {
+  stage: "from-[color-mix(in_srgb,var(--stage)_90%,black)]",
+  background: "from-[color-mix(in_srgb,var(--background)_92%,black)]",
+} as const;
 
 /**
  * Horizontal scroller with edge fades + prev/next arrows when content overflows.
@@ -32,6 +45,9 @@ export function HScrollRail({
   className,
   trackClassName,
   itemCount,
+  fadeTone = "stage",
+  showHint = true,
+  controlsTopClassName = "top-[42%]",
 }: HScrollRailProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [canPrev, setCanPrev] = useState(false);
@@ -70,12 +86,18 @@ export function HScrollRail({
     el.scrollBy({ left: delta, behavior: "smooth" });
   }, []);
 
+  const fade = fadeFrom[fadeTone];
+
   return (
     <div className={cn("relative", className)}>
-      {overflows && canNext && !canPrev ? (
+      {showHint && overflows && canNext && !canPrev ? (
         <p
           aria-hidden
-          className="mb-2 text-[11px] tracking-wide text-cream/35 uppercase"
+          className={cn(
+            "mb-2 text-[11px] tracking-wide text-cream/35 uppercase",
+            fadeTone === "background" &&
+              "px-5 sm:px-8 lg:px-12 xl:px-16",
+          )}
         >
           Scroll for more →
         </p>
@@ -95,14 +117,16 @@ export function HScrollRail({
         <div
           aria-hidden
           className={cn(
-            "pointer-events-none absolute inset-y-0 left-0 w-12 bg-linear-to-r from-[color-mix(in_srgb,var(--stage)_90%,black)] to-transparent transition-opacity duration-300 sm:w-16",
+            "pointer-events-none absolute inset-y-0 left-0 w-12 bg-linear-to-r to-transparent transition-opacity duration-300 sm:w-16 lg:w-20",
+            fade,
             canPrev ? "opacity-100" : "opacity-0",
           )}
         />
         <div
           aria-hidden
           className={cn(
-            "pointer-events-none absolute inset-y-0 right-0 w-12 bg-linear-to-l from-[color-mix(in_srgb,var(--stage)_90%,black)] to-transparent transition-opacity duration-300 sm:w-16",
+            "pointer-events-none absolute inset-y-0 right-0 w-12 bg-linear-to-l to-transparent transition-opacity duration-300 sm:w-16 lg:w-20",
+            fade,
             canNext ? "opacity-100" : "opacity-0",
           )}
         />
@@ -114,7 +138,11 @@ export function HScrollRail({
               aria-label={`Previous ${label}`}
               disabled={!canPrev}
               onClick={() => scrollPage(-1)}
-              className={cn(navBtn, "left-1.5 sm:left-2")}
+              className={cn(
+                navBtn,
+                controlsTopClassName,
+                "left-2 sm:left-4 lg:left-6",
+              )}
             >
               <ChevronLeft className="size-4" />
             </button>
@@ -123,7 +151,11 @@ export function HScrollRail({
               aria-label={`Next ${label}`}
               disabled={!canNext}
               onClick={() => scrollPage(1)}
-              className={cn(navBtn, "right-1.5 sm:right-2")}
+              className={cn(
+                navBtn,
+                controlsTopClassName,
+                "right-2 sm:right-4 lg:right-6",
+              )}
             >
               <ChevronRight className="size-4" />
             </button>

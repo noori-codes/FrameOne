@@ -22,7 +22,7 @@ type ProfileShelfStripProps = {
 };
 
 /**
- * Horizontal poster strip for profile — Letterboxd-style collection peek.
+ * Horizontal poster strip for profile — matches MovieRow poster bases.
  */
 export function ProfileShelfStrip({
   title,
@@ -57,23 +57,26 @@ export function ProfileShelfStrip({
       </div>
 
       {items.length > 0 ? (
-        <ul className="movie-row-scroller mt-5 flex gap-3 overflow-x-auto pb-2 sm:gap-3.5">
+        <ul className="movie-row-scroller mt-5 flex gap-3 overflow-x-auto pb-2 sm:gap-3.5 lg:gap-4">
           {items.map((item, i) => {
             const poster = posterUrl(item.posterPath, "w342");
             return (
-              <li key={item.id} className="w-[7.25rem] shrink-0 sm:w-32">
+              <li
+                key={item.id}
+                className="min-w-0 shrink-0 grow-0 basis-[9.75rem] sm:basis-48 md:basis-56"
+              >
                 <Link
                   href={mediaHref(item.mediaType, item.movieId)}
-                  className="group/card relative block aspect-2/3 overflow-hidden rounded-xl bg-stage ring-1 ring-cream/10 transition-[transform,box-shadow,ring-color] duration-500 hover:-translate-y-1 hover:shadow-[0_24px_40px_-18px_rgba(0,0,0,0.85)] hover:ring-amber/35"
+                  className="group/card relative block aspect-2/3 overflow-hidden rounded-xl bg-stage ring-1 ring-cream/10 transition-[transform,ring-color] duration-500 hover:-translate-y-1 hover:ring-amber/35"
                 >
                   {poster ? (
                     <Image
                       src={poster}
                       alt={item.title}
                       fill
-                      sizes="128px"
+                      sizes="(max-width: 640px) 156px, (max-width: 768px) 192px, 224px"
                       priority={i < 4}
-                      className="object-cover transition-transform duration-700 group-hover/card:scale-[1.05]"
+                      className="object-cover transition-transform duration-700 group-hover/card:scale-[1.04]"
                     />
                   ) : (
                     <span className="flex h-full items-center justify-center p-2 text-center text-[11px] text-cream/45">
@@ -93,8 +96,8 @@ export function ProfileShelfStrip({
         </ul>
       ) : (
         <Link
-          href={href === "/favorites" ? "/search" : "/search"}
-          className="mt-5 flex min-h-36 items-center justify-center rounded-2xl border border-dashed border-cream/12 bg-cream/[0.02] px-6 text-center text-sm text-cream/40 transition-colors hover:border-amber/30 hover:text-amber"
+          href="/search"
+          className="mt-5 flex min-h-36 items-center justify-center rounded-[1.35rem] border border-dashed border-cream/12 bg-cream/[0.02] px-6 text-center text-sm text-cream/40 transition-colors hover:border-cream/25 hover:text-cream/70"
         >
           {emptyLabel} — browse to add some
         </Link>

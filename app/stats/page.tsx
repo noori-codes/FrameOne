@@ -2,12 +2,17 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowLeft, ArrowRight, Star } from "lucide-react";
+import { ArrowLeft, ArrowRight, BarChart3, Star } from "lucide-react";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { EmptyShelfState } from "@/components/empty-shelf-state";
 import { ListHeaderMosaic } from "@/components/list-header-mosaic";
+import { SecondaryHero } from "@/components/secondary-hero";
+import {
+  SecondaryBody,
+  SecondaryPageShell,
+} from "@/components/secondary-page-shell";
 import { ShareYearCard } from "@/components/share-year-card";
-import { PAGE_GUTTER } from "@/lib/layout";
 import { mediaHref } from "@/lib/lists";
 import {
   getUserStatsYears,
@@ -104,7 +109,7 @@ function BigStat({
   hint?: string;
 }) {
   return (
-    <div className="flex h-full min-h-[8rem] flex-col justify-between rounded-2xl border border-cream/10 bg-black/30 px-4 py-4 backdrop-blur-md sm:min-h-[8.75rem] sm:px-5 sm:py-5">
+    <div className="title-detail-card flex h-full min-h-[8rem] flex-col justify-between rounded-2xl px-4 py-4 sm:min-h-[8.75rem] sm:px-5 sm:py-5">
       <p className="text-[10px] font-semibold tracking-[0.18em] text-cream/45 uppercase">
         {label}
       </p>
@@ -132,14 +137,33 @@ function SectionTitle({
   return (
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div>
-        <p className="text-[10px] font-semibold tracking-[0.24em] text-amber uppercase">
+        <p className="text-[10px] font-semibold tracking-[0.2em] text-amber uppercase">
           {eyebrow}
         </p>
-        <h2 className="mt-1.5 font-display text-3xl tracking-tight text-cream sm:text-4xl">
+        <h2 className="mt-1.5 font-display text-2xl tracking-tight text-cream sm:text-3xl">
           {title}
         </h2>
       </div>
       {aside}
+    </div>
+  );
+}
+
+function StatsCard({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        "title-detail-card rounded-2xl p-5 sm:rounded-[1.35rem] sm:p-6",
+        className,
+      )}
+    >
+      {children}
     </div>
   );
 }
@@ -187,131 +211,91 @@ export default async function StatsPage({ searchParams }: StatsPageProps) {
     stats.mostWatchedMonth ? `peak ${stats.mostWatchedMonth}` : null,
   ].filter(Boolean);
 
-  return (
-    <main className="relative flex min-h-dvh w-full flex-1 flex-col overflow-x-hidden bg-background">
-      <header className="relative isolate overflow-hidden border-b border-cream/8">
-        <ListHeaderMosaic sources={mosaicSources} />
-        {mosaicSources.length === 0 ? (
-          <div
-            aria-hidden
-            className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_0%,color-mix(in_srgb,var(--amber)_16%,transparent),transparent_55%)]"
-          />
-        ) : null}
-        <div className="film-grain absolute inset-0 -z-10" />
-
-        <div
-          className={cn(
-            "relative w-full pt-8 pb-8 sm:pt-10 sm:pb-10",
-            PAGE_GUTTER,
-          )}
+  const yearNav = (
+    <nav
+      aria-label="Select year"
+      className="glass-chip inline-flex shrink-0 items-center gap-1 rounded-full p-1"
+    >
+      {prevYear != null ? (
+        <Link
+          href={`/stats?year=${prevYear}`}
+          className="inline-flex size-9 items-center justify-center rounded-full text-cream/60 transition-colors hover:bg-cream/5 hover:text-cream"
+          aria-label={`Previous year ${prevYear}`}
         >
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <div className="min-w-0">
-              <p className="text-[10px] font-semibold tracking-[0.24em] text-amber uppercase">
-                Your watching · {year}
-              </p>
-              <h1 className="mt-2 font-display text-5xl leading-[0.9] tracking-tight text-cream sm:text-6xl lg:text-7xl">
-                Stats
-              </h1>
-              {!empty ? (
-                <p className="mt-4 max-w-2xl text-sm leading-relaxed text-cream/60 sm:text-base">
-                  {heroBits.join(" · ")}.
-                </p>
-              ) : (
-                <p className="mt-3 max-w-xl text-sm leading-relaxed text-cream/60">
-                  No watches logged for {year} yet. Mark titles watched and your
-                  stats fill in here.
-                </p>
-              )}
-              {!empty ? (
-                <div className="mt-5">
-                  <ShareYearCard
-                    year={year}
-                    watchedCount={stats.watchedCount}
-                    avgRating={stats.avgRating}
-                    peakMonth={stats.mostWatchedMonth}
-                    topTitle={stats.topRated[0]?.title ?? stats.watchedShelf[0]?.title}
-                  />
-                </div>
-              ) : null}
-            </div>
+          <ArrowLeft className="size-4" aria-hidden />
+        </Link>
+      ) : (
+        <span className="inline-flex size-9 items-center justify-center text-cream/20">
+          <ArrowLeft className="size-4" aria-hidden />
+        </span>
+      )}
+      <span className="min-w-14 px-2 text-center text-sm font-medium tracking-wide text-cream tabular-nums">
+        {year}
+      </span>
+      {nextYear != null ? (
+        <Link
+          href={`/stats?year=${nextYear}`}
+          className="inline-flex size-9 items-center justify-center rounded-full text-cream/60 transition-colors hover:bg-cream/5 hover:text-cream"
+          aria-label={`Next year ${nextYear}`}
+        >
+          <ArrowRight className="size-4" aria-hidden />
+        </Link>
+      ) : (
+        <span className="inline-flex size-9 items-center justify-center text-cream/20">
+          <ArrowRight className="size-4" aria-hidden />
+        </span>
+      )}
+    </nav>
+  );
 
-            <nav
-              aria-label="Select year"
-              className="inline-flex shrink-0 items-center gap-1 self-start rounded-full border border-cream/12 bg-black/35 p-1 backdrop-blur-md lg:self-end"
-            >
-              {prevYear != null ? (
-                <Link
-                  href={`/stats?year=${prevYear}`}
-                  className="inline-flex size-9 items-center justify-center rounded-full text-cream/60 transition-colors hover:bg-cream/5 hover:text-cream"
-                  aria-label={`Previous year ${prevYear}`}
-                >
-                  <ArrowLeft className="size-4" aria-hidden />
-                </Link>
-              ) : (
-                <span className="inline-flex size-9 items-center justify-center text-cream/20">
-                  <ArrowLeft className="size-4" aria-hidden />
-                </span>
-              )}
-              <span className="min-w-14 px-2 text-center text-sm font-medium tracking-wide text-cream tabular-nums">
-                {year}
-              </span>
-              {nextYear != null ? (
-                <Link
-                  href={`/stats?year=${nextYear}`}
-                  className="inline-flex size-9 items-center justify-center rounded-full text-cream/60 transition-colors hover:bg-cream/5 hover:text-cream"
-                  aria-label={`Next year ${nextYear}`}
-                >
-                  <ArrowRight className="size-4" aria-hidden />
-                </Link>
-              ) : (
-                <span className="inline-flex size-9 items-center justify-center text-cream/20">
-                  <ArrowRight className="size-4" aria-hidden />
-                </span>
-              )}
-            </nav>
-          </div>
-        </div>
-      </header>
+  return (
+    <SecondaryPageShell className="overflow-x-hidden">
+      <SecondaryHero
+        eyebrow={`Your watching · ${year}`}
+        title="Stats"
+        description={
+          empty
+            ? `No watches logged for ${year} yet. Mark titles watched and your stats fill in here.`
+            : `${heroBits.join(" · ")}.`
+        }
+        meta={
+          !empty ? (
+            <ShareYearCard
+              year={year}
+              watchedCount={stats.watchedCount}
+              avgRating={stats.avgRating}
+              peakMonth={stats.mostWatchedMonth}
+              topTitle={
+                stats.topRated[0]?.title ?? stats.watchedShelf[0]?.title
+              }
+            />
+          ) : undefined
+        }
+        actions={yearNav}
+        atmosphere={
+          mosaicSources.length > 0 ? (
+            <ListHeaderMosaic sources={mosaicSources} inset />
+          ) : undefined
+        }
+      />
 
-      <div
-        className={cn(
-          "relative w-full flex-1 space-y-11 py-8 sm:space-y-12 sm:py-10",
-          PAGE_GUTTER,
-        )}
-      >
+      <SecondaryBody className="space-y-6 sm:space-y-8">
         {empty ? (
-          <section className="flex min-h-[45vh] flex-col items-start justify-center">
-            <p className="text-[10px] font-semibold tracking-[0.24em] text-amber uppercase">
-              Empty year
-            </p>
-            <h2 className="mt-2 font-display text-4xl tracking-tight text-cream sm:text-5xl">
-              Start logging
-            </h2>
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-cream/55">
-              Mark titles watched and rated — then come back for a full picture
-              of {year}.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link
-                href="/watched"
-                className="inline-flex min-h-11 items-center rounded-full bg-amber px-5 text-sm font-semibold text-[color:var(--on-amber)] transition-colors hover:bg-(--amber-dim) hover:text-cream"
-              >
-                Open watched
-              </Link>
-              <Link
-                href="/"
-                className="inline-flex min-h-11 items-center rounded-full border border-cream/15 px-5 text-sm text-cream/75 transition-colors hover:border-amber/40 hover:text-amber"
-              >
-                Browse
-              </Link>
-            </div>
-          </section>
+          <EmptyShelfState
+            align="start"
+            icon={<BarChart3 className="size-5" aria-hidden />}
+            title="Start logging"
+            description={`Mark titles watched and rated — then come back for a full picture of ${year}.`}
+            actions={[
+              { href: "/watched", label: "Open watched", primary: true },
+              { href: "/", label: "Browse" },
+            ]}
+          />
         ) : (
           <>
             <section aria-labelledby="numbers-heading">
               <SectionTitle eyebrow="Overview" title="Year in numbers" />
-              <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-3.5">
+              <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-3.5">
                 <BigStat
                   label="Watched"
                   value={stats.watchedCount}
@@ -390,9 +374,8 @@ export default async function StatsPage({ searchParams }: StatsPageProps) {
               ) : null}
             </section>
 
-            {/* Bookends + weekday */}
-            <section className="grid gap-8 border-t border-cream/8 pt-9 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-10">
-              <div>
+            <section className="grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-4">
+              <StatsCard>
                 <SectionTitle eyebrow="Bookends" title="First & latest" />
                 <div className="mt-5 grid grid-cols-2 gap-4 sm:gap-5">
                   {stats.firstWatched ? (
@@ -421,9 +404,9 @@ export default async function StatsPage({ searchParams }: StatsPageProps) {
                     </div>
                   ) : null}
                 </div>
-              </div>
+              </StatsCard>
 
-              <div>
+              <StatsCard>
                 <SectionTitle eyebrow="Rhythm" title="By weekday" />
                 <ul className="mt-5 space-y-2.5">
                   {stats.weekdayCounts.map((count, index) =>
@@ -461,11 +444,10 @@ export default async function StatsPage({ searchParams }: StatsPageProps) {
                     ) : null,
                   )}
                 </ul>
-              </div>
+              </StatsCard>
             </section>
 
-            {/* Months — compact year strip + active detail */}
-            <section className="border-t border-cream/8 pt-9">
+            <StatsCard>
               <SectionTitle
                 eyebrow="Calendar"
                 title="By month"
@@ -532,10 +514,10 @@ export default async function StatsPage({ searchParams }: StatsPageProps) {
                   ))}
                 </div>
               )}
-            </section>
+            </StatsCard>
 
             {hasRatingSpread ? (
-              <section className="border-t border-cream/8 pt-9">
+              <StatsCard>
                 <SectionTitle
                   eyebrow="Scores"
                   title="Rating spread"
@@ -576,19 +558,19 @@ export default async function StatsPage({ searchParams }: StatsPageProps) {
                     );
                   })}
                 </ul>
-              </section>
+              </StatsCard>
             ) : null}
 
             <section
               className={cn(
-                "grid gap-10 border-t border-cream/8 pt-9",
+                "grid gap-4",
                 stats.topRated.length > 0 && stats.topGenres.length > 0
-                  ? "lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-10"
+                  ? "lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]"
                   : "",
               )}
             >
               {stats.topRated.length > 0 ? (
-                <div>
+                <StatsCard>
                   <SectionTitle eyebrow="Highlights" title="Top rated" />
                   <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3">
                     {stats.topRated.slice(0, 6).map((item, index) => (
@@ -601,18 +583,18 @@ export default async function StatsPage({ searchParams }: StatsPageProps) {
                       </li>
                     ))}
                   </ul>
-                </div>
+                </StatsCard>
               ) : null}
 
               {stats.topGenres.length > 0 ? (
-                <div>
+                <StatsCard>
                   <SectionTitle eyebrow="Taste" title="Top genres" />
                   <ol className="mt-6 space-y-2.5">
                     {stats.topGenres.map((genre, index) => (
                       <li key={genre.id}>
                         <Link
                           href={`/genres/${genre.id}`}
-                          className="group block rounded-2xl border border-cream/8 bg-cream/[0.02] px-4 py-3 transition-[border-color,background-color] hover:border-amber/30 hover:bg-amber/5"
+                          className="group block rounded-xl border border-cream/8 bg-cream/[0.02] px-4 py-3 transition-[border-color,background-color] hover:border-cream/20 hover:bg-cream/[0.04]"
                         >
                           <div className="flex items-baseline justify-between gap-3">
                             <span className="flex min-w-0 items-baseline gap-2.5">
@@ -639,12 +621,12 @@ export default async function StatsPage({ searchParams }: StatsPageProps) {
                       </li>
                     ))}
                   </ol>
-                </div>
+                </StatsCard>
               ) : null}
             </section>
 
             {stats.watchedShelf.length > 0 ? (
-              <section className="border-t border-cream/8 pt-9 pb-2">
+              <StatsCard>
                 <SectionTitle
                   eyebrow="Diary"
                   title="Recent watches"
@@ -668,11 +650,11 @@ export default async function StatsPage({ searchParams }: StatsPageProps) {
                     </li>
                   ))}
                 </ul>
-              </section>
+              </StatsCard>
             ) : null}
           </>
         )}
-      </div>
-    </main>
+      </SecondaryBody>
+    </SecondaryPageShell>
   );
 }

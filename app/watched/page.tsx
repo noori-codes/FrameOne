@@ -1,8 +1,11 @@
-import Link from "next/link";
 import { Check } from "lucide-react";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
-import { ListHeaderMosaic } from "@/components/list-header-mosaic";
+import { EmptyShelfState } from "@/components/empty-shelf-state";
+import {
+  ListPageLayout,
+  ShelfPosterGrid,
+} from "@/components/list-page-layout";
 import { ListPageNav } from "@/components/list-page-nav";
 import { WatchedCard } from "@/components/watched-card";
 import {
@@ -64,155 +67,108 @@ export default async function WatchedPage({ searchParams }: WatchedPageProps) {
   const emptyBecauseFilter = allItems.length > 0 && items.length === 0;
 
   return (
-    <main className="relative flex min-h-dvh w-full flex-1 flex-col bg-background">
-      <header className="relative isolate overflow-hidden border-b border-cream/8">
-        <ListHeaderMosaic sources={mosaic} />
-        {mosaic.length === 0 ? (
-          <div
-            aria-hidden
-            className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_0%,color-mix(in_srgb,var(--amber)_16%,transparent),transparent_55%)]"
-          />
-        ) : null}
-
-        <div className="relative w-full px-5 pt-8 pb-8 sm:px-8 sm:pt-10 sm:pb-10 lg:px-12 xl:px-16">
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <p className="text-[10px] font-semibold tracking-[0.24em] text-amber uppercase">
-                Diary
-              </p>
-              <h1 className="mt-2 font-display text-5xl leading-[0.9] tracking-tight text-cream sm:text-6xl lg:text-7xl">
-                Watched
-              </h1>
-              {allItems.length > 0 ? (
-                <dl className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-cream/55">
-                  <div className="flex items-baseline gap-1.5">
-                    <dt className="sr-only">Logged</dt>
-                    <dd>
-                      <span className="font-medium text-cream/85">
-                        {items.length}
-                      </span>{" "}
-                      {range === "all"
-                        ? "logged"
-                        : range === "week"
-                          ? "this week"
-                          : "this month"}
-                    </dd>
-                  </div>
-                  {filmCount > 0 ? (
-                    <div>
-                      <dt className="sr-only">Films</dt>
-                      <dd>
-                        {filmCount} film{filmCount === 1 ? "" : "s"}
-                      </dd>
-                    </div>
-                  ) : null}
-                  {seriesCount > 0 ? (
-                    <div>
-                      <dt className="sr-only">Series</dt>
-                      <dd>{seriesCount} series</dd>
-                    </div>
-                  ) : null}
-                  {rewatchTotal > 0 ? (
-                    <div>
-                      <dt className="sr-only">Rewatches</dt>
-                      <dd>
-                        {rewatchTotal} rewatch{rewatchTotal === 1 ? "" : "es"}
-                      </dd>
-                    </div>
-                  ) : null}
-                </dl>
-              ) : (
-                <p className="mt-3 max-w-xl text-sm leading-relaxed text-cream/60">
-                  Titles you’ve finished — your personal watch diary.
-                </p>
-              )}
+    <ListPageLayout
+      eyebrow="Diary"
+      title="Watched"
+      mosaicSources={mosaic}
+      description={
+        allItems.length === 0
+          ? "Titles you’ve finished — your personal watch diary."
+          : undefined
+      }
+      meta={
+        allItems.length > 0 ? (
+          <dl className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-cream/55">
+            <div className="flex items-baseline gap-1.5">
+              <dt className="sr-only">Logged</dt>
+              <dd>
+                <span className="font-medium text-cream/85">{items.length}</span>{" "}
+                {range === "all"
+                  ? "logged"
+                  : range === "week"
+                    ? "this week"
+                    : "this month"}
+              </dd>
             </div>
-
-            <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center lg:flex-col lg:items-end">
-              <ListPageNav active="watched" />
-              {allItems.length > 0 ? (
-                <div className="flex flex-wrap items-center gap-2">
-                  <WatchedRangeNav active={range} sort={sort} />
-                  <WatchedSortNav active={sort} range={range} />
-                </div>
-              ) : null}
-            </div>
-          </div>
-        </div>
-      </header>
-
-      <div className="relative w-full flex-1 px-5 py-8 sm:px-8 sm:py-10 lg:px-12 xl:px-16">
-        {allItems.length === 0 ? (
-          <section className="flex min-h-[50vh] flex-col items-center justify-center text-center">
-            <div className="relative">
-              <div
-                aria-hidden
-                className="absolute -inset-6 rounded-full bg-amber/10 blur-2xl"
-              />
-              <div className="relative flex size-16 items-center justify-center rounded-full border border-amber/25 bg-amber/10 text-amber">
-                <Check className="size-7" aria-hidden />
+            {filmCount > 0 ? (
+              <div>
+                <dt className="sr-only">Films</dt>
+                <dd>
+                  {filmCount} film{filmCount === 1 ? "" : "s"}
+                </dd>
               </div>
+            ) : null}
+            {seriesCount > 0 ? (
+              <div>
+                <dt className="sr-only">Series</dt>
+                <dd>{seriesCount} series</dd>
+              </div>
+            ) : null}
+            {rewatchTotal > 0 ? (
+              <div>
+                <dt className="sr-only">Rewatches</dt>
+                <dd>
+                  {rewatchTotal} rewatch{rewatchTotal === 1 ? "" : "es"}
+                </dd>
+              </div>
+            ) : null}
+          </dl>
+        ) : undefined
+      }
+      actions={
+        <>
+          <ListPageNav active="watched" />
+          {allItems.length > 0 ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <WatchedRangeNav active={range} sort={sort} />
+              <WatchedSortNav active={sort} range={range} />
             </div>
-            <h2 className="mt-8 font-display text-3xl tracking-tight text-cream sm:text-4xl">
-              Nothing logged yet
-            </h2>
-            <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-cream/50">
-              Open a title and tap Mark watched. Finished queue items will land
-              here too — then add a short diary note or log a rewatch.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <Link
-                href="/search"
-                className="cta-shine relative inline-flex overflow-hidden rounded-full bg-amber px-5 py-2.5 text-sm font-semibold text-[color:var(--on-amber)] transition-[background-color,box-shadow] hover:bg-(--amber-dim) hover:text-cream"
-              >
-                Find something to watch
-              </Link>
-              <Link
-                href="/watchlist"
-                className="rounded-full border border-cream/15 px-5 py-2.5 text-sm text-cream/70 transition-colors hover:border-amber/40 hover:text-amber"
-              >
-                Open watchlist
-              </Link>
-            </div>
-          </section>
-        ) : emptyBecauseFilter ? (
-          <section className="flex min-h-[40vh] flex-col items-start justify-center">
-            <h2 className="font-display text-3xl tracking-tight text-cream sm:text-4xl">
-              Nothing in this range
-            </h2>
-            <p className="mt-3 max-w-md text-sm leading-relaxed text-cream/50">
-              No titles logged{" "}
-              {range === "week" ? "in the last 7 days" : "this calendar month"}
-              . Try All, or mark something watched today.
-            </p>
-            <Link
-              href="/watched"
-              className="mt-6 rounded-full border border-cream/15 px-5 py-2.5 text-sm text-cream/70 transition-colors hover:border-amber/40 hover:text-amber"
-            >
-              Show all watched
-            </Link>
-          </section>
-        ) : (
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7">
-            {items.map((item, i) => (
-              <WatchedCard
-                key={item.id}
-                priority={i < 8}
-                item={{
-                  id: item.id,
-                  movieId: item.movieId,
-                  title: item.title,
-                  posterPath: item.posterPath,
-                  watchedAt: item.watchedAt,
-                  note: item.note,
-                  rewatchCount: item.rewatchCount,
-                  mediaType: item.mediaType === "tv" ? "tv" : "movie",
-                }}
-              />
-            ))}
-          </ul>
-        )}
-      </div>
-    </main>
+          ) : null}
+        </>
+      }
+    >
+      {allItems.length === 0 ? (
+        <EmptyShelfState
+          icon={<Check className="size-6" aria-hidden />}
+          title="Nothing logged yet"
+          description="Open a title and tap Mark watched. Finished queue items will land here too — then add a short diary note or log a rewatch."
+          actions={[
+            {
+              href: "/search",
+              label: "Find something to watch",
+              primary: true,
+            },
+            { href: "/watchlist", label: "Open watchlist" },
+          ]}
+        />
+      ) : emptyBecauseFilter ? (
+        <EmptyShelfState
+          align="start"
+          icon={<Check className="size-5" aria-hidden />}
+          title="Nothing in this range"
+          description={`No titles logged ${range === "week" ? "in the last 7 days" : "this calendar month"}. Try All, or mark something watched today.`}
+          actions={[{ href: "/watched", label: "Show all watched" }]}
+        />
+      ) : (
+        <ShelfPosterGrid>
+          {items.map((item, i) => (
+            <WatchedCard
+              key={item.id}
+              priority={i < 8}
+              item={{
+                id: item.id,
+                movieId: item.movieId,
+                title: item.title,
+                posterPath: item.posterPath,
+                watchedAt: item.watchedAt,
+                note: item.note,
+                rewatchCount: item.rewatchCount,
+                mediaType: item.mediaType === "tv" ? "tv" : "movie",
+              }}
+            />
+          ))}
+        </ShelfPosterGrid>
+      )}
+    </ListPageLayout>
   );
 }

@@ -11,11 +11,16 @@ import {
 import { ListHeaderMosaic } from "@/components/list-header-mosaic";
 import { ProfileActivityFeed } from "@/components/profile-activity-feed";
 import { ProfileShelfStrip } from "@/components/profile-shelf-strip";
-import { SiteFooter } from "@/components/site-footer";
+import {
+  SecondaryBody,
+  SecondaryPageShell,
+} from "@/components/secondary-page-shell";
+import { DETAIL_INSET, INSET_STAGE, PAGE_GUTTER } from "@/lib/layout";
 import { LIST_FAVORITE, LIST_WATCHED, LIST_WATCHLIST } from "@/lib/lists";
 import { getProfileActivity } from "@/lib/profile-activity";
 import { prisma } from "@/lib/prisma";
 import { posterUrl } from "@/lib/tmdb";
+import { cn } from "@/lib/utils";
 
 function SettingsPanel({
   eyebrow,
@@ -34,14 +39,17 @@ function SettingsPanel({
 }) {
   return (
     <section
-      className={`overflow-hidden rounded-3xl border border-cream/10 bg-black/25 backdrop-blur-sm ${className}`}
+      className={cn(
+        "title-detail-card overflow-hidden rounded-2xl sm:rounded-[1.35rem]",
+        className,
+      )}
     >
       <div className="flex items-start gap-3.5 border-b border-cream/8 px-5 py-5 sm:px-6">
-        <span className="mt-0.5 inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-amber/25 bg-amber/10 text-amber">
+        <span className="mt-0.5 inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-cream/12 bg-cream/[0.04] text-cream/70">
           {icon}
         </span>
         <div className="min-w-0">
-          <p className="text-[10px] font-semibold tracking-[0.22em] text-amber uppercase">
+          <p className="text-[10px] font-semibold tracking-[0.2em] text-amber uppercase">
             {eyebrow}
           </p>
           <h2 className="mt-1 font-display text-2xl tracking-tight text-cream sm:text-3xl">
@@ -57,6 +65,43 @@ function SettingsPanel({
       <div className="px-5 py-5 sm:px-6 sm:py-6">{children}</div>
     </section>
   );
+}
+
+function StatChip({
+  href,
+  label,
+  value,
+  icon,
+}: {
+  href?: string;
+  label: string;
+  value: ReactNode;
+  icon?: ReactNode;
+}) {
+  const inner = (
+    <>
+      <dt className="inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.16em] text-cream/40 uppercase">
+        {icon}
+        {label}
+      </dt>
+      <dd className="mt-1 font-display text-3xl tracking-tight text-cream tabular-nums transition-colors group-hover:text-amber">
+        {value}
+      </dd>
+    </>
+  );
+
+  const className =
+    "title-detail-card group min-w-[6.5rem] rounded-2xl px-4 py-3 text-left transition-[border-color] hover:border-cream/20";
+
+  if (href) {
+    return (
+      <Link href={href} className={className}>
+        {inner}
+      </Link>
+    );
+  }
+
+  return <div className={className}>{inner}</div>;
 }
 
 export default async function ProfilePage() {
@@ -196,103 +241,87 @@ export default async function ProfilePage() {
     }));
 
   return (
-    <main className="relative flex min-h-dvh flex-1 flex-col overflow-x-hidden bg-background">
-      {/* Hero */}
-      <header className="relative isolate overflow-hidden border-b border-cream/8">
-        <ListHeaderMosaic sources={mosaic} />
-        {mosaic.length === 0 ? (
+    <SecondaryPageShell footer className="overflow-x-hidden">
+      <div className={cn("w-full pt-3 pb-3 sm:pt-3.5 sm:pb-4", DETAIL_INSET)}>
+        <header
+          className={cn(
+            INSET_STAGE,
+            "min-h-[min(48vh,440px)] sm:min-h-[min(50vh,480px)]",
+          )}
+        >
+          {mosaic.length > 0 ? (
+            <ListHeaderMosaic sources={mosaic} inset />
+          ) : (
+            <div
+              aria-hidden
+              className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,color-mix(in_srgb,var(--amber)_14%,transparent),transparent_52%)]"
+            />
+          )}
           <div
             aria-hidden
-            className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_0%,color-mix(in_srgb,var(--amber)_18%,transparent),transparent_55%)]"
+            className="pointer-events-none absolute inset-0 bg-linear-to-t from-background via-background/55 to-transparent"
           />
-        ) : null}
-        <div className="film-grain absolute inset-0 -z-10" />
+          <div className="film-grain pointer-events-none absolute inset-0" />
 
-        <div className="relative w-full px-5 pt-10 pb-10 sm:px-8 sm:pt-12 sm:pb-12 lg:px-12 xl:px-16">
-          <p className="text-center text-[10px] font-semibold tracking-[0.24em] text-amber uppercase lg:text-left">
-            Your FrameOne
-          </p>
+          <div className="relative z-10 flex w-full flex-col px-5 pt-10 pb-8 sm:px-8 sm:pt-12 sm:pb-10 lg:px-10 lg:pb-12">
+            <p className="text-center text-[10px] font-semibold tracking-[0.2em] text-amber uppercase lg:text-left">
+              Your FrameOne
+            </p>
 
-          <div className="mt-8 flex flex-col items-center gap-8 lg:mt-10 lg:flex-row lg:items-center lg:gap-12 xl:gap-16">
-            <AvatarForm
-              name={user!.name}
-              email={user!.email}
-              image={image}
-            />
+            <div className="mt-8 flex flex-col items-center gap-8 lg:mt-10 lg:flex-row lg:items-center lg:gap-12 xl:gap-16">
+              <AvatarForm
+                name={user!.name}
+                email={user!.email}
+                image={image}
+              />
 
-            <div className="min-w-0 flex-1 space-y-5 text-center lg:text-left">
-              <UpdateNameForm defaultName={user!.name ?? ""} />
+              <div className="min-w-0 flex-1 space-y-5 text-center lg:text-left">
+                <UpdateNameForm defaultName={user!.name ?? ""} />
 
-              <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm text-cream/50 lg:justify-start">
-                <span className="break-all">{user!.email}</span>
-                <span className="hidden text-cream/25 sm:inline" aria-hidden>
-                  ·
-                </span>
-                <span>Member since {memberSince}</span>
-              </div>
-
-              <dl className="flex flex-wrap justify-center gap-3 sm:gap-4 lg:justify-start">
-                <Link
-                  href="/favorites"
-                  className="group min-w-[6.5rem] rounded-2xl border border-cream/10 bg-black/30 px-4 py-3 text-left backdrop-blur-md transition-[border-color,background-color] hover:border-amber/35 hover:bg-amber/5"
-                >
-                  <dt className="text-[10px] font-semibold tracking-[0.16em] text-cream/40 uppercase">
-                    Favorites
-                  </dt>
-                  <dd className="mt-1 font-display text-3xl tracking-tight text-cream tabular-nums transition-colors group-hover:text-amber">
-                    {favoriteCount}
-                  </dd>
-                </Link>
-                <Link
-                  href="/watchlist"
-                  className="group min-w-[6.5rem] rounded-2xl border border-cream/10 bg-black/30 px-4 py-3 text-left backdrop-blur-md transition-[border-color,background-color] hover:border-amber/35 hover:bg-amber/5"
-                >
-                  <dt className="text-[10px] font-semibold tracking-[0.16em] text-cream/40 uppercase">
-                    Watchlist
-                  </dt>
-                  <dd className="mt-1 font-display text-3xl tracking-tight text-cream tabular-nums transition-colors group-hover:text-amber">
-                    {watchlistCount}
-                  </dd>
-                </Link>
-                <Link
-                  href="/watched"
-                  className="group min-w-[6.5rem] rounded-2xl border border-cream/10 bg-black/30 px-4 py-3 text-left backdrop-blur-md transition-[border-color,background-color] hover:border-amber/35 hover:bg-amber/5"
-                >
-                  <dt className="text-[10px] font-semibold tracking-[0.16em] text-cream/40 uppercase">
-                    Watched
-                  </dt>
-                  <dd className="mt-1 font-display text-3xl tracking-tight text-cream tabular-nums transition-colors group-hover:text-amber">
-                    {watchedCount}
-                  </dd>
-                </Link>
-                <div className="min-w-[6.5rem] rounded-2xl border border-cream/10 bg-black/30 px-4 py-3 text-left backdrop-blur-md">
-                  <dt className="text-[10px] font-semibold tracking-[0.16em] text-cream/40 uppercase">
-                    Rated
-                  </dt>
-                  <dd className="mt-1 font-display text-3xl tracking-tight text-cream tabular-nums">
-                    {ratedCount}
-                  </dd>
+                <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm text-cream/50 lg:justify-start">
+                  <span className="break-all">{user!.email}</span>
+                  <span className="hidden text-cream/25 sm:inline" aria-hidden>
+                    ·
+                  </span>
+                  <span>Member since {memberSince}</span>
                 </div>
-                <Link
-                  href="/stats"
-                  className="group min-w-[6.5rem] rounded-2xl border border-cream/10 bg-black/30 px-4 py-3 text-left backdrop-blur-md transition-[border-color,background-color] hover:border-amber/35 hover:bg-amber/5"
-                >
-                  <dt className="inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.16em] text-cream/40 uppercase">
-                    <ChartColumn className="size-3 text-amber/80" aria-hidden />
-                    Stats
-                  </dt>
-                  <dd className="mt-1 font-display text-2xl tracking-tight text-cream transition-colors group-hover:text-amber sm:text-3xl">
-                    Year
-                  </dd>
-                </Link>
-              </dl>
+
+                <dl className="flex flex-wrap justify-center gap-3 sm:gap-4 lg:justify-start">
+                  <StatChip
+                    href="/favorites"
+                    label="Favorites"
+                    value={favoriteCount}
+                  />
+                  <StatChip
+                    href="/watchlist"
+                    label="Watchlist"
+                    value={watchlistCount}
+                  />
+                  <StatChip
+                    href="/watched"
+                    label="Watched"
+                    value={watchedCount}
+                  />
+                  <StatChip label="Rated" value={ratedCount} />
+                  <StatChip
+                    href="/stats"
+                    label="Stats"
+                    value="Year"
+                    icon={
+                      <ChartColumn
+                        className="size-3 text-amber/80"
+                        aria-hidden
+                      />
+                    }
+                  />
+                </dl>
+              </div>
             </div>
           </div>
-        </div>
-      </header>
+        </header>
+      </div>
 
-      {/* Shelves first, activity as the emotional closer */}
-      <div className="relative w-full space-y-12 px-5 py-10 sm:space-y-14 sm:px-8 sm:py-12 lg:px-12 xl:px-16">
+      <SecondaryBody className="space-y-12 sm:space-y-14">
         <ProfileShelfStrip
           title="Favorites"
           href="/favorites"
@@ -315,19 +344,16 @@ export default async function ProfilePage() {
           items={toShelf(watched)}
         />
         <ProfileActivityFeed items={activity} />
-      </div>
+      </SecondaryBody>
 
-      {/* Quiet account chrome — collapsed so identity/activity stay the closer */}
-      <div className="relative w-full border-t border-cream/8 px-5 py-8 sm:px-8 sm:py-10 lg:px-12 xl:px-16">
-        <details className="group rounded-2xl border border-cream/10 bg-black/20 open:bg-black/30">
+      <div className={cn("relative w-full py-8 sm:py-10", PAGE_GUTTER)}>
+        <details className="title-detail-card group rounded-2xl open:border-cream/15 sm:rounded-[1.35rem]">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 sm:px-6 [&::-webkit-details-marker]:hidden">
             <div>
-              <p className="text-[10px] font-semibold tracking-[0.24em] text-cream/40 uppercase">
+              <p className="text-[10px] font-semibold tracking-[0.2em] text-cream/40 uppercase">
                 Account
               </p>
-              <p className="mt-1 text-sm text-cream/65">
-                Password & sign out
-              </p>
+              <p className="mt-1 text-sm text-cream/65">Password & sign out</p>
             </div>
             <span className="text-xs tracking-wide text-cream/35 uppercase transition-colors group-open:text-amber">
               Settings
@@ -358,7 +384,7 @@ export default async function ProfilePage() {
                 >
                   <button
                     type="submit"
-                    className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-cream/15 bg-black/30 px-5 text-sm text-cream/75 transition-colors hover:border-red-400/45 hover:bg-red-500/10 hover:text-red-300 sm:w-fit"
+                    className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-cream/15 bg-black/30 px-5 text-sm text-cream/75 transition-colors hover:border-red-400/45 hover:bg-red-500/10 hover:text-red-300 sm:w-fit"
                   >
                     <LogOut className="size-4" aria-hidden />
                     Sign out of FrameOne
@@ -369,8 +395,6 @@ export default async function ProfilePage() {
           </div>
         </details>
       </div>
-
-      <SiteFooter />
-    </main>
+    </SecondaryPageShell>
   );
 }
