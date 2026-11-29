@@ -598,65 +598,58 @@ export function GenreDetailSkeleton() {
 export function PersonPageSkeleton() {
   return (
     <main
-      className="flex min-h-dvh flex-1 flex-col"
+      className="flex min-h-dvh flex-1 flex-col bg-background"
       aria-busy
       aria-label="Loading person"
     >
-      <section className="relative isolate flex min-h-0 flex-col overflow-hidden border-b border-cream/10 bg-stage">
-        <div
-          className={cn(
-            "relative mx-auto flex w-full flex-col pb-6 pt-14 sm:pb-8 sm:pt-16 lg:pb-10 lg:pt-20",
-            PAGE_GUTTER,
-          )}
-        >
-          <Skeleton className="h-10 w-28 rounded-full" />
-          <div className="mt-6 grid grid-cols-1 items-center gap-6 sm:mt-8 sm:gap-8 lg:grid-cols-[minmax(160px,220px)_minmax(0,1fr)] lg:gap-12">
-            <Skeleton className="mx-auto aspect-3/4 w-full max-w-[180px] rounded-xl sm:max-w-[200px] lg:mx-0 lg:max-w-none" />
-            <div className="min-w-0 space-y-3">
-              <Skeleton className="h-7 w-28 rounded-full" />
-              <Skeleton className="h-12 w-[66%] max-w-md sm:h-16" />
-              <Skeleton className="h-10 w-[50%] max-w-sm" />
-              <div className="grid grid-cols-2 gap-2 pt-2 sm:grid-cols-3">
-                <Skeleton className="h-14 rounded-xl" />
-                <Skeleton className="h-14 rounded-xl" />
-                <Skeleton className="h-14 rounded-xl" />
-              </div>
-              <div className="flex flex-wrap gap-2 pt-2">
-                <Skeleton className="h-10 w-20 rounded-full" />
-                <Skeleton className="h-10 w-24 rounded-full" />
+      <div className={cn("w-full pt-3 pb-3 sm:pt-3.5 sm:pb-4", DETAIL_INSET)}>
+        <div className="relative flex min-h-[min(52vh,520px)] flex-col overflow-hidden rounded-[1.5rem] bg-stage ring-1 ring-cream/10 sm:rounded-[1.75rem]">
+          <div className="relative z-10 flex w-full flex-col px-5 pt-5 pb-8 sm:px-8 sm:pt-6 sm:pb-10 lg:px-10">
+            <Skeleton className="h-9 w-32 rounded-full" />
+            <div className="mt-8 grid grid-cols-1 items-end gap-7 sm:mt-10 lg:grid-cols-[minmax(160px,220px)_minmax(0,1fr)] lg:gap-12">
+              <Skeleton className="mx-auto aspect-3/4 w-full max-w-[180px] rounded-xl sm:max-w-[200px] lg:mx-0 lg:max-w-none" />
+              <div className="min-w-0 space-y-3">
+                <Skeleton className="h-3 w-24" />
+                <Skeleton className="h-12 w-[66%] max-w-md sm:h-16" />
+                <Skeleton className="h-10 w-[50%] max-w-sm" />
+                <div className="grid grid-cols-2 gap-2 pt-2 sm:grid-cols-3">
+                  <Skeleton className="h-14 rounded-xl" />
+                  <Skeleton className="h-14 rounded-xl" />
+                  <Skeleton className="h-14 rounded-xl" />
+                </div>
+                <div className="flex flex-wrap gap-2 pt-2">
+                  <Skeleton className="h-10 w-20 rounded-lg" />
+                  <Skeleton className="h-10 w-24 rounded-lg" />
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </section>
+      </div>
 
       <div
-        className={cn(
-          "relative mx-auto w-full py-12 sm:py-16 lg:py-20",
-          PAGE_GUTTER,
-        )}
+        className={cn("w-full space-y-10 py-8 sm:space-y-12 sm:py-10", PAGE_GUTTER)}
       >
-        <div className="grid grid-cols-1 gap-14 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-16 xl:gap-20">
-          <div className="min-w-0 space-y-16">
-            <div>
-              <Skeleton className="h-3 w-24" />
-              <Skeleton className="mt-2 h-10 w-48" />
-              <Skeleton className="mt-8 h-8 w-full max-w-3xl" />
-              <Skeleton className="mt-4 h-4 w-full max-w-2xl" />
-              <Skeleton className="mt-2 h-4 w-[66%] max-w-xl" />
-            </div>
-            <div>
-              <Skeleton className="h-3 w-20" />
-              <Skeleton className="mt-2 h-10 w-40" />
-              <MovieGridSkeleton count={12} className="mt-8" />
-            </div>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
+          <Skeleton className="h-56 w-full rounded-[1.35rem]" />
+          <Skeleton className="hidden h-72 w-full rounded-[1.35rem] lg:block" />
+        </div>
+        <div className="space-y-5">
+          <div>
+            <Skeleton className="h-3 w-16" />
+            <Skeleton className="mt-2 h-8 w-28" />
           </div>
-          <div className="hidden space-y-4 border-l border-cream/10 pl-8 lg:block">
-            <Skeleton className="h-3 w-24" />
-            <Skeleton className="h-4 w-full" />
-            <Skeleton className="h-4 w-[80%]" />
-            <Skeleton className="h-4 w-full" />
-          </div>
+          <ul className="flex gap-3 overflow-hidden sm:gap-3.5">
+            {Array.from({ length: 7 }).map((_, i) => (
+              <li
+                key={i}
+                className="min-w-0 shrink-0 basis-[9.75rem] sm:basis-44"
+              >
+                <MoviePosterSkeleton />
+                <Skeleton className="mt-2.5 h-3.5 w-[80%]" />
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </main>

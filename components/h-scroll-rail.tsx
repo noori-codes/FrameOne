@@ -59,9 +59,13 @@ export function HScrollRail({
     if (!el) return;
     const max = el.scrollWidth - el.clientWidth;
     const hasOverflow = max > 12;
-    setOverflows(hasOverflow);
-    setCanPrev(hasOverflow && el.scrollLeft > 8);
-    setCanNext(hasOverflow && el.scrollLeft < max - 8);
+    const nextCanPrev = hasOverflow && el.scrollLeft > 8;
+    const nextCanNext = hasOverflow && el.scrollLeft < max - 8;
+
+    // Bail when unchanged so scroll doesn't thrash re-renders.
+    setOverflows((v) => (v === hasOverflow ? v : hasOverflow));
+    setCanPrev((v) => (v === nextCanPrev ? v : nextCanPrev));
+    setCanNext((v) => (v === nextCanNext ? v : nextCanNext));
   }, []);
 
   useEffect(() => {
@@ -87,14 +91,20 @@ export function HScrollRail({
   }, []);
 
   const fade = fadeFrom[fadeTone];
+  const hintVisible = overflows && canNext && !canPrev;
 
   return (
     <div className={cn("relative", className)}>
-      {showHint && overflows && canNext && !canPrev ? (
+      {/*
+        Keep hint height reserved once the row overflows so fading it out
+        on first scroll doesn't collapse layout and jump the track.
+      */}
+      {showHint && overflows ? (
         <p
           aria-hidden
           className={cn(
-            "mb-2 text-[11px] tracking-wide text-cream/35 uppercase",
+            "mb-2 h-4 text-[11px] tracking-wide text-cream/35 uppercase transition-opacity duration-300",
+            hintVisible ? "opacity-100" : "opacity-0",
             fadeTone === "background" &&
               "px-5 sm:px-8 lg:px-12 xl:px-16",
           )}

@@ -90,7 +90,7 @@ export function MovieRow({
       >
         <ul
           className={cn(
-            "flex snap-x snap-mandatory",
+            "flex snap-x snap-proximity",
             ranked
               ? "gap-1 sm:gap-1.5 lg:gap-2"
               : isLandscape
