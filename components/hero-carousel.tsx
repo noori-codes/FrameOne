@@ -1,14 +1,6 @@
 "use client";
 
-import {
-  ChevronLeft,
-  ChevronRight,
-  Info,
-  Pause,
-  Play,
-  Sparkles,
-  Star,
-} from "lucide-react";
+import { Info, Pause, Play, Star } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -74,8 +66,6 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
   const slide = slides[index] ?? null;
 
   const trailerOpenRef = useRef(trailerOpen);
-  /** Hover / keyboard focus inside the hero — pause without flipping the Play/Pause control. */
-  const interactPauseRef = useRef(false);
   const startedAtRef = useRef(0);
   const pausedAtRef = useRef<number | null>(null);
   const elapsedBeforePauseRef = useRef(0);
@@ -85,10 +75,6 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
   useEffect(() => {
     trailerOpenRef.current = trailerOpen;
   }, [trailerOpen]);
-
-  const setInteractPause = useCallback((next: boolean) => {
-    interactPauseRef.current = next;
-  }, []);
 
   const setBar = useCallback((ratio: number) => {
     const el = progressRef.current;
@@ -165,7 +151,6 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
       const paused =
         isPaused ||
         trailerOpenRef.current ||
-        interactPauseRef.current ||
         (typeof document !== "undefined" && document.hidden);
 
       if (paused) {
@@ -274,7 +259,7 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
           <div className="film-grain absolute inset-0" />
         </div>
 
-        <div className="relative z-10 mt-auto flex w-full flex-col gap-8 px-5 pb-5 pt-24 sm:gap-10 sm:px-8 sm:pb-7 lg:px-10 lg:pb-8">
+        <div className="relative z-10 mt-auto flex w-full flex-col px-5 pt-24 pb-10 sm:px-8 sm:pb-11 lg:px-10 lg:pb-12">
           <div key={slide.id} className="w-full min-w-0 max-w-2xl">
             <p className="hero-line hero-line-1 mb-4 inline-flex items-center gap-1.5 rounded-full bg-amber px-3 py-1 text-[10px] font-semibold tracking-[0.18em] text-(--on-amber) uppercase sm:mb-5 sm:text-[11px]">
               <Star className="size-3 fill-current" aria-hidden />
@@ -308,21 +293,7 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
               {slide.overview}
             </p>
 
-            <div
-              className="hero-line hero-line-5 mt-6 flex flex-wrap items-center gap-2.5 sm:mt-7"
-              onPointerEnter={() => setInteractPause(true)}
-              onPointerLeave={() => setInteractPause(false)}
-              onFocusCapture={() => setInteractPause(true)}
-              onBlurCapture={(event) => {
-                const next = event.relatedTarget;
-                if (
-                  !(next instanceof Node) ||
-                  !event.currentTarget.contains(next)
-                ) {
-                  setInteractPause(false);
-                }
-              }}
-            >
+            <div className="hero-line hero-line-5 mt-6 flex flex-wrap items-center gap-2.5 sm:mt-7">
               <Link
                 href={`/movie/${slide.id}`}
                 className="cta-shine group relative inline-flex min-h-11 items-center gap-2 overflow-hidden rounded-lg bg-amber px-5 text-sm font-semibold tracking-wide text-(--on-amber) shadow-[0_14px_40px_-14px_color-mix(in_srgb,var(--amber)_70%,transparent)] transition-[background-color,box-shadow,transform] hover:bg-(--amber-dim) hover:text-cream active:scale-[0.98]"
@@ -342,31 +313,38 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
               />
             </div>
           </div>
+        </div>
 
-          {count > 1 ? (
-            <div className="flex w-full items-center gap-3 sm:gap-4">
-              <div
-                className="flex shrink-0 items-baseline gap-1 font-marquee tracking-wide"
-                aria-hidden
-              >
-                <span className="text-2xl leading-none text-amber sm:text-[1.75rem]">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <span className="text-sm text-cream/35">/</span>
-                <span className="text-sm text-cream/45">
-                  {String(count).padStart(2, "0")}
-                </span>
-              </div>
+        {count > 1 ? (
+          <>
+            <button
+              type="button"
+              aria-label={
+                isPaused ? "Play featured slides" : "Pause featured slides"
+              }
+              aria-pressed={isPaused}
+              onClick={() => setIsPaused((paused) => !paused)}
+              className={cn(
+                "absolute top-4 right-4 z-20 inline-flex size-9 items-center justify-center rounded-full border border-cream/15 bg-black/45 text-cream/75 shadow-[0_10px_28px_-16px_rgba(0,0,0,0.85)] backdrop-blur-md transition-[color,border-color,background-color] hover:border-cream/30 hover:text-cream sm:top-5 sm:right-5 sm:size-10",
+                isPaused && "border-amber/35 bg-amber/15 text-amber",
+              )}
+            >
+              {isPaused ? (
+                <Play className="size-3.5 fill-current" />
+              ) : (
+                <Pause className="size-3.5" />
+              )}
+            </button>
 
-              <div
-                className="flex min-w-0 flex-1 items-center gap-1.5"
-                role="tablist"
-                aria-label="Featured slides"
-              >
+            <div
+              className="absolute inset-x-0 bottom-0 z-20 flex justify-center px-5 pb-3 sm:px-8 lg:px-10"
+              role="tablist"
+              aria-label="Featured slides"
+            >
+              <div className="flex w-full max-w-xs items-center gap-1.5 sm:max-w-sm">
                 {slides.map((s, i) => {
                   const isCurrent = i === index;
                   const isPast = i < index;
-
                   return (
                     <button
                       key={s.id}
@@ -375,12 +353,13 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
                       aria-selected={isCurrent}
                       aria-label={`Show ${s.title}`}
                       onClick={() => goTo(i)}
-                      className="group relative h-8 min-w-0 flex-1"
+                      className="group/seg relative h-5 min-w-0 flex-1"
                     >
                       <span
                         className={cn(
-                          "absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 overflow-hidden rounded-full bg-cream/15 transition-[background-color] duration-300 group-hover:bg-cream/30",
+                          "absolute inset-x-0 bottom-0 h-[3px] overflow-hidden rounded-full bg-cream/20 transition-[background-color,height] group-hover/seg:bg-cream/40",
                           isPast && "bg-amber",
+                          isCurrent && "h-1 bg-cream/25",
                         )}
                       >
                         {isCurrent ? (
@@ -394,46 +373,9 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
                   );
                 })}
               </div>
-
-              <div className="flex shrink-0 items-center gap-0.5 rounded-full border border-cream/12 bg-black/45 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl">
-                <button
-                  type="button"
-                  aria-label={
-                    isPaused ? "Play featured slides" : "Pause featured slides"
-                  }
-                  aria-pressed={isPaused}
-                  onClick={() => setIsPaused((paused) => !paused)}
-                  className={cn(
-                    "inline-flex size-9 items-center justify-center rounded-full text-cream/80 transition-[color,background-color,transform] duration-200 hover:bg-cream/10 hover:text-cream active:scale-95",
-                    isPaused && "bg-amber/15 text-amber",
-                  )}
-                >
-                  {isPaused ? (
-                    <Play className="size-3.5 fill-current" />
-                  ) : (
-                    <Pause className="size-3.5" />
-                  )}
-                </button>
-                <button
-                  type="button"
-                  aria-label="Previous featured movie"
-                  onClick={() => go(-1)}
-                  className="inline-flex size-9 items-center justify-center rounded-full text-cream/80 transition-[color,background-color,transform] duration-200 hover:bg-cream/10 hover:text-cream active:scale-95"
-                >
-                  <ChevronLeft className="size-4" />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Next featured movie"
-                  onClick={() => go(1)}
-                  className="inline-flex size-9 items-center justify-center rounded-full text-cream/80 transition-[color,background-color,transform] duration-200 hover:bg-cream/10 hover:text-cream active:scale-95"
-                >
-                  <ChevronRight className="size-4" />
-                </button>
-              </div>
             </div>
-          ) : null}
-        </div>
+          </>
+        ) : null}
       </div>
     </section>
   );

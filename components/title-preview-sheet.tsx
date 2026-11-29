@@ -82,11 +82,9 @@ export function TitlePreviewSheet({
       if (e.key === "Escape") onCloseRef.current();
     };
     window.addEventListener("keydown", onKey);
-    const focusId = window.requestAnimationFrame(() => handleRef.current?.focus());
     return () => {
       document.body.style.overflow = prev;
       window.removeEventListener("keydown", onKey);
-      window.cancelAnimationFrame(focusId);
     };
   }, []);
 
@@ -303,7 +301,7 @@ export function TitlePreviewSheet({
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           {/* Hero is flush to the top; drag handle floats over it */}
           <div className="relative">
-            <div className="relative aspect-16/10 w-full overflow-hidden bg-stage sm:aspect-[2/1]">
+            <div className="relative aspect-16/10 w-full overflow-hidden bg-background sm:aspect-[2/1]">
               {playingTrailer && data?.trailerKey ? (
                 <iframe
                   title={`${data.title} trailer`}
@@ -326,17 +324,17 @@ export function TitlePreviewSheet({
                         fill
                         priority
                         sizes="(max-width: 768px) 100vw, 768px"
-                        className="object-cover object-[center_20%]"
+                        className="object-cover object-[center_20%] [mask-image:linear-gradient(180deg,#000_42%,transparent_100%)]"
                       />
                     ) : null;
                   })()}
                   <div
                     aria-hidden
-                    className="absolute inset-x-0 top-0 h-28 bg-linear-to-b from-black/65 via-black/25 to-transparent"
+                    className="absolute inset-x-0 top-0 h-28 bg-linear-to-b from-black/70 via-black/30 to-transparent"
                   />
                   <div
                     aria-hidden
-                    className="absolute inset-x-0 bottom-0 h-[70%] bg-[linear-gradient(180deg,transparent_0%,color-mix(in_srgb,var(--stage)_28%,transparent)_40%,color-mix(in_srgb,var(--stage)_62%,transparent)_72%,color-mix(in_srgb,var(--stage)_78%,transparent)_100%)]"
+                    className="absolute inset-x-0 bottom-0 h-[78%] bg-[linear-gradient(180deg,transparent_0%,color-mix(in_srgb,var(--background)_40%,transparent)_38%,color-mix(in_srgb,var(--background)_88%,transparent)_70%,var(--background)_100%)]"
                   />
                 </>
               )}
@@ -356,7 +354,7 @@ export function TitlePreviewSheet({
               }}
               onPointerDown={onHandlePointerDown}
               onContextMenu={(e) => e.preventDefault()}
-              className="absolute inset-x-0 top-0 z-30 flex h-20 cursor-grab touch-none select-none items-start justify-center pt-3.5 active:cursor-grabbing"
+              className="absolute inset-x-0 top-0 z-30 flex h-20 cursor-grab touch-none select-none items-start justify-center pt-3.5 outline-none active:cursor-grabbing focus:outline-none focus-visible:outline-none"
             >
               <span
                 aria-hidden
@@ -364,8 +362,8 @@ export function TitlePreviewSheet({
               />
             </div>
 
-            {/* Overlap hero; top of this block is transparent so the fade continues */}
-            <div className="relative -mt-24 bg-[linear-gradient(180deg,transparent_0%,color-mix(in_srgb,var(--stage)_55%,transparent)_56px)] px-5 pt-2 pb-8 sm:-mt-28 sm:px-8 sm:pb-10">
+            {/* Overlap hero; fade continues into solid page tone */}
+            <div className="relative -mt-28 bg-[linear-gradient(180deg,transparent_0%,var(--background)_72px)] px-5 pt-2 pb-8 sm:-mt-32 sm:px-8 sm:pb-10">
             {loading ? (
               <PreviewSkeleton />
             ) : error || !data ? (

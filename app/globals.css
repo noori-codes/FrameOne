@@ -72,6 +72,16 @@ button:disabled {
   cursor: not-allowed;
 }
 
+/* Suppress default browser focus squares (white/system). Prefer component-level
+   focus-visible:ring utilities where keyboard affordance is intentional. */
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: none;
+}
+
 /* Hide scrollbars everywhere — scrolling still works via trackpad/wheel/touch. */
 * {
   scrollbar-width: none;
