@@ -14,13 +14,13 @@ import {
 } from "@/components/secondary-page-shell";
 import { ShareYearCard } from "@/components/share-year-card";
 import { mediaHref } from "@/lib/lists";
+import { posterUrl } from "@/lib/tmdb";
 import {
   getUserStatsYears,
   getUserYearStats,
   resolveStatsYear,
   type StatsShelfItem,
 } from "@/lib/user-stats";
-import { posterUrl } from "@/lib/tmdb";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {

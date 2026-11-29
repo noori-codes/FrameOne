@@ -255,8 +255,8 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
           <div className="absolute inset-0 bg-background/10" />
           <div className="absolute inset-0 bg-linear-to-t from-background via-background/45 to-transparent" />
           <div className="absolute inset-0 bg-linear-to-r from-background/90 via-background/45 to-transparent lg:via-background/30" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_82%_36%,color-mix(in_srgb,var(--amber)_18%,transparent),transparent_46%)]" />
-          <div className="film-grain absolute inset-0" />
+          {/* Soft brand wash only — heavy red + film-grain made backdrops look noisy. */}
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_82%_36%,color-mix(in_srgb,var(--amber)_7%,transparent),transparent_58%)]" />
         </div>
 
         <div className="relative z-10 mt-auto flex w-full flex-col px-5 pt-24 pb-10 sm:px-8 sm:pb-11 lg:px-10 lg:pb-12">
@@ -296,7 +296,7 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
             <div className="hero-line hero-line-5 mt-6 flex flex-wrap items-center gap-2.5 sm:mt-7">
               <Link
                 href={`/movie/${slide.id}`}
-                className="cta-shine group relative inline-flex min-h-11 items-center gap-2 overflow-hidden rounded-lg bg-amber px-5 text-sm font-semibold tracking-wide text-(--on-amber) shadow-[0_14px_40px_-14px_color-mix(in_srgb,var(--amber)_70%,transparent)] transition-[background-color,box-shadow,transform] hover:bg-(--amber-dim) hover:text-cream active:scale-[0.98]"
+                className="cta-shine group relative inline-flex min-h-11 items-center gap-2 overflow-hidden rounded-lg bg-amber px-5 text-sm font-semibold tracking-wide text-(--on-amber) shadow-[0_12px_28px_-16px_color-mix(in_srgb,var(--amber)_40%,transparent)] transition-[background-color,box-shadow,transform] hover:bg-(--amber-dim) hover:text-cream active:scale-[0.98]"
               >
                 <span className="cta-shine-beam pointer-events-none absolute inset-0" />
                 <Info className="relative size-4" aria-hidden />
