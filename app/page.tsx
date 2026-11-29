@@ -115,30 +115,114 @@ async function DiscoveryRows() {
     return out;
   }
 
+  function takeBackdrops(pool: TmdbMovie[], limit = 12) {
+    const out: TmdbMovie[] = [];
+    for (const movie of pool) {
+      if (usedMovies.has(movie.id) || !movie.backdrop_path) continue;
+      usedMovies.add(movie.id);
+      out.push(movie);
+      if (out.length >= limit) break;
+    }
+    return out;
+  }
+
+  function takeTvBackdrops(pool: TmdbMovie[], limit = 12) {
+    const out: TmdbMovie[] = [];
+    for (const show of pool) {
+      if (usedTv.has(show.id) || !show.backdrop_path) continue;
+      usedTv.add(show.id);
+      out.push(show);
+      if (out.length >= limit) break;
+    }
+    return out;
+  }
+
+  // Top 10 keeps true day-rank order (don’t skip watched titles).
+  const topTenToday = pools.trending.results.slice(0, 10);
+  for (const movie of topTenToday) usedMovies.add(movie.id);
+
+  const spotlight = takeBackdrops(pools.trending.results, 10);
   const trendingMovies = takeMovies(pools.trending.results);
+  const seriesSpotlight = takeTvBackdrops(
+    pools.trendingTv.results.map(tvShowAsMovie),
+    10,
+  );
   const trendingSeries = takeTv(pools.trendingTv.results.map(tvShowAsMovie));
+  const popularWide = takeBackdrops(pools.popular.results, 10);
+  const popularFresh = takeMovies(pools.popular.results, 14);
+  const criticsWide = takeBackdrops(pools.topRated.results, 10);
   const topRatedMovies = takeMovies(pools.topRated.results);
-  const popularFresh = takeMovies(pools.popular.results, 12);
+
+  const signedIn = Boolean(personal.userId);
 
   return (
     <>
+      {topTenToday.length >= 5 ? (
+        <MovieRow
+          id="top-ten-today"
+          title="Top 10 movies today"
+          subtitle="What’s dominating TMDB right now"
+          movies={topTenToday}
+          href="/browse/trending"
+          ranked
+          showFavorite={signedIn}
+          favoriteIds={personal.movieFavoriteIds}
+        />
+      ) : null}
+
+      {spotlight.length >= 4 ? (
+        <MovieRow
+          id="spotlight"
+          title="In the spotlight"
+          subtitle="Wide picks from today’s movers"
+          movies={spotlight}
+          href="/browse/trending"
+          variant="landscape"
+        />
+      ) : null}
+
       <MovieRow
         id="trending"
         title="Trending now"
         movies={trendingMovies}
         href="/browse/trending"
-        showFavorite={Boolean(personal.userId)}
+        showFavorite={signedIn}
         favoriteIds={personal.movieFavoriteIds}
       />
+
+      {seriesSpotlight.length >= 4 ? (
+        <MovieRow
+          id="series-spotlight"
+          title="Series to binge"
+          subtitle="TV backdrops worth filling a night"
+          movies={seriesSpotlight}
+          mediaType="tv"
+          href="/browse/trending"
+          variant="landscape"
+        />
+      ) : null}
+
       <MovieRow
         id="trending-series"
         title="Trending series"
         subtitle="TV shows rising on TMDB today"
         movies={trendingSeries}
         mediaType="tv"
-        showFavorite={Boolean(personal.userId)}
+        showFavorite={signedIn}
         favoriteIds={personal.tvFavoriteIds}
       />
+
+      {popularWide.length >= 4 ? (
+        <MovieRow
+          id="popular-wide"
+          title="Actually worth the hype"
+          subtitle="Popular titles, cinematic frames"
+          movies={popularWide}
+          href="/browse/popular"
+          variant="landscape"
+        />
+      ) : null}
+
       {popularFresh.length >= 6 ? (
         <MovieRow
           id="popular"
@@ -146,16 +230,28 @@ async function DiscoveryRows() {
           subtitle="Fresh popular picks you haven’t logged"
           movies={popularFresh}
           href="/browse/popular"
-          showFavorite={Boolean(personal.userId)}
+          showFavorite={signedIn}
           favoriteIds={personal.movieFavoriteIds}
         />
       ) : null}
+
+      {criticsWide.length >= 4 ? (
+        <MovieRow
+          id="critics-wide"
+          title="Critically acclaimed"
+          subtitle="Top-rated stories in widescreen"
+          movies={criticsWide}
+          href="/browse/top-rated"
+          variant="landscape"
+        />
+      ) : null}
+
       <MovieRow
         id="top-rated"
         title="Top rated"
         movies={topRatedMovies}
         href="/browse/top-rated"
-        showFavorite={Boolean(personal.userId)}
+        showFavorite={signedIn}
         favoriteIds={personal.movieFavoriteIds}
       />
     </>
@@ -193,16 +289,17 @@ export default function Home() {
       {/*
         Home scroll story:
         1) Hero (cross-request cached, no trailer fan-out)
-        2) Taste + discovery in parallel Suspense (taste no longer blocks discovery)
-        3) Genre wave A/B, deferred on scroll
-        4) Endless popular grid
+        2) Discovery first (Top 10 today → trending / series / popular / top rated)
+        3) Taste rows (personalized)
+        4) Genre wave A/B, deferred on scroll
+        5) Endless popular grid
       */}
       <div className="relative z-10 flex min-h-[70vh] w-full flex-col gap-14 border-t border-cream/8 pt-12 pb-12 sm:gap-24 sm:pt-20 sm:pb-20">
+        <Suspense fallback={<RowsSkeleton count={5} />}>
+          <DiscoveryRows />
+        </Suspense>
         <Suspense fallback={<RowsSkeleton count={2} />}>
           <TasteRows />
-        </Suspense>
-        <Suspense fallback={<RowsSkeleton count={4} />}>
-          <DiscoveryRows />
         </Suspense>
         <Suspense fallback={<RowsSkeleton count={4} />}>
           <HomeGenreRows />

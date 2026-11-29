@@ -17,7 +17,7 @@ type WaveState = {
   status: "idle" | "loading" | "ready" | "failed";
 };
 
-const TOTAL_WAVES = 2;
+const TOTAL_WAVES = 4;
 const ROWS_PER_WAVE = 4;
 
 type DeferredGenreRowsProps = {
@@ -197,21 +197,29 @@ function GenreWave({
   return (
     <div ref={rootRef} className="flex flex-col gap-14 sm:gap-24">
       {wave.status === "ready"
-        ? wave.rows.map((genre) => (
-            <MovieRow
-              key={genre.id}
-              id={genre.slug}
-              title={genre.title}
-              movies={
-                excludeSet
-                  ? genre.movies.filter((movie) => !excludeSet.has(movie.id))
-                  : genre.movies
-              }
-              href={`/genres/${genre.id}`}
-              showFavorite={showFavorite}
-              favoriteIds={favoriteIds}
-            />
-          ))
+        ? wave.rows.map((genre, rowIndex) => {
+            const filtered = excludeSet
+              ? genre.movies.filter((movie) => !excludeSet.has(movie.id))
+              : genre.movies;
+            // Alternate poster / landscape for a cleaner catalog rhythm.
+            const landscape = rowIndex % 2 === 1;
+            const movies = landscape
+              ? filtered.filter((movie) => movie.backdrop_path)
+              : filtered;
+
+            return (
+              <MovieRow
+                key={genre.id}
+                id={genre.slug}
+                title={genre.title}
+                movies={movies}
+                href={`/genres/${genre.id}`}
+                showFavorite={showFavorite && !landscape}
+                favoriteIds={favoriteIds}
+                variant={landscape ? "landscape" : "poster"}
+              />
+            );
+          })
         : Array.from({ length: ROWS_PER_WAVE }, (_, i) => (
             <MovieRowSkeleton key={`${index}-${i}`} />
           ))}
