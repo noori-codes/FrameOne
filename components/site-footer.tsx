@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { Mail } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand-logo";
 import { cn } from "@/lib/utils";
@@ -99,7 +98,7 @@ function SocialIconLink({
 }
 
 /**
- * End-credits footer — brand, nav, social, TMDB attribution.
+ * End-credits footer — brand, nav, social, creator credit.
  */
 export function SiteFooter() {
   return (
@@ -170,29 +169,21 @@ export function SiteFooter() {
         </div>
 
         {/* Bottom bar */}
-        <div className="mt-14 flex flex-col gap-5 border-t border-cream/[0.05] pt-6 sm:mt-16 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
-          <p className="text-[11px] leading-relaxed tracking-wide text-cream/30 sm:text-xs">
-            © 2026 FrameOne. Designed & built by Imran Noori.
+        <div className="mt-14 flex flex-col gap-2 border-t border-cream/[0.05] pt-6 sm:mt-16 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8">
+          <p className="text-[11px] leading-relaxed tracking-wide text-cream/35 sm:text-xs">
+            © {new Date().getFullYear()} FrameOne
           </p>
-
-          <a
-            href="https://www.themoviedb.org/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group flex max-w-md items-start gap-3 text-[10px] leading-relaxed tracking-wide text-cream/28 transition-colors duration-300 hover:text-cream/45 sm:items-center sm:text-[11px]"
-          >
-            <Image
-              src="/brand/tmdb-logo.svg"
-              alt="TMDB"
-              width={36}
-              height={26}
-              className="mt-0.5 h-[18px] w-auto shrink-0 opacity-70 transition-opacity duration-300 group-hover:opacity-100 sm:mt-0 sm:h-5"
-            />
-            <span>
-              This product uses the TMDB API but is not endorsed or certified by
-              TMDB.
-            </span>
-          </a>
+          <p className="text-[11px] leading-relaxed tracking-wide text-cream/45 sm:text-right sm:text-xs">
+            Designed, built, and created by{" "}
+            <a
+              href={SOCIAL.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-cream/70 transition-colors duration-300 hover:text-amber"
+            >
+              Imran Noori
+            </a>
+          </p>
         </div>
       </div>
     </footer>

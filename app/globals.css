@@ -132,9 +132,9 @@ button:disabled {
   height: 0;
 }
 
-/* Gold PNG → cinema crimson (keeps dark plate; shifts warm metal to red). */
+/* Gold PNG → brand crimson (keeps the dark plate; retints the monogram). */
 .brand-mark {
-  filter: hue-rotate(-42deg) saturate(1.45) brightness(0.98) contrast(1.05);
+  filter: hue-rotate(-52deg) saturate(3.1) brightness(0.86) contrast(1.18);
 }
 
 /* Quiet smoked-glass chrome — header, tab bar, auth panels (not every card). */
