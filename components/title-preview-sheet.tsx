@@ -2,14 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import {
-  Info,
-  Loader2,
-  Play,
-  Plus,
-  Quote,
-  Star,
-} from "lucide-react";
+import { Heart, Info, Play, Quote, Star } from "lucide-react";
 import {
   useCallback,
   useEffect,
@@ -23,7 +16,7 @@ import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { toggleList } from "@/app/actions/favorites";
 import type { TitlePreviewPayload } from "@/lib/title-preview";
-import { LIST_WATCHLIST } from "@/lib/lists";
+import { LIST_FAVORITE } from "@/lib/lists";
 import { mediaPath, posterUrl } from "@/lib/tmdb";
 import { cn } from "@/lib/utils";
 
@@ -72,8 +65,8 @@ export function TitlePreviewSheet({
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [playingTrailer, setPlayingTrailer] = useState(false);
-  const [watchlistPending, startWatchlist] = useTransition();
-  const [watchlistSaved, setWatchlistSaved] = useState(false);
+  const [favoritePending, startFavorite] = useTransition();
+  const [favoriteSaved, setFavoriteSaved] = useState(false);
 
   useEffect(() => {
     const prev = document.body.style.overflow;
@@ -218,7 +211,7 @@ export function TitlePreviewSheet({
       setError(null);
       setData(null);
       setPlayingTrailer(false);
-      setWatchlistSaved(false);
+      setFavoriteSaved(false);
       try {
         const res = await fetch(
           `/api/title-preview/${target.mediaType}/${target.id}`,
@@ -251,27 +244,36 @@ export function TitlePreviewSheet({
     router.push(mediaPath(target.mediaType, target.id));
   }, [onClose, router, target.id, target.mediaType]);
 
-  function addToWatchlist() {
-    if (!data || watchlistPending || watchlistSaved) return;
-    startWatchlist(async () => {
+  function toggleFavorite() {
+    if (!data || favoritePending) return;
+    const previous = favoriteSaved;
+    const nextSaved = !previous;
+    // Instant UI — sync server in the background.
+    setFavoriteSaved(nextSaved);
+    startFavorite(async () => {
       const formData = new FormData();
       formData.set("movieId", String(data.id));
       formData.set("title", data.title);
       formData.set("posterPath", data.posterPath ?? "");
-      formData.set("listType", LIST_WATCHLIST);
+      formData.set("listType", LIST_FAVORITE);
       formData.set("mediaType", data.mediaType);
       const result = await toggleList(
-        { saved: false, listType: LIST_WATCHLIST },
+        { saved: previous, listType: LIST_FAVORITE },
         formData,
       );
       if (result.error === "Sign in to save titles.") {
+        setFavoriteSaved(previous);
         onClose();
         router.push(
           `/signin?callbackUrl=${encodeURIComponent(mediaPath(data.mediaType, data.id))}`,
         );
         return;
       }
-      if (!result.error) setWatchlistSaved(true);
+      if (result.error) {
+        setFavoriteSaved(previous);
+        return;
+      }
+      if (typeof result.saved === "boolean") setFavoriteSaved(result.saved);
     });
   }
 
@@ -292,7 +294,7 @@ export function TitlePreviewSheet({
         type="button"
         tabIndex={-1}
         aria-label="Close preview"
-        className="title-preview-backdrop absolute inset-0 bg-black/30 backdrop-blur-2xl"
+        className="title-preview-backdrop absolute inset-0 bg-black/50 backdrop-blur-3xl"
         onClick={() => {
           if (ignoreBackdropClick.current || dragSession.current) return;
           onClose();
@@ -301,10 +303,10 @@ export function TitlePreviewSheet({
 
       <div
         ref={panelRef}
-        className="title-preview-panel relative z-10 flex max-h-[min(92dvh,920px)] w-full max-w-[44rem] flex-col overflow-hidden rounded-t-[2rem] backdrop-blur-[40px] backdrop-saturate-150 will-change-transform sm:rounded-[2rem]"
+        className="title-preview-panel relative z-10 flex max-h-[min(92dvh,920px)] w-full max-w-[44rem] flex-col overflow-hidden rounded-t-[2rem] backdrop-blur-[56px] backdrop-saturate-150 will-change-transform sm:rounded-[2rem]"
         style={{
-          backdropFilter: "blur(40px) saturate(1.45)",
-          WebkitBackdropFilter: "blur(40px) saturate(1.45)",
+          backdropFilter: "blur(56px) saturate(1.55)",
+          WebkitBackdropFilter: "blur(56px) saturate(1.55)",
         }}
       >
         {/* Soft blurred key-art wash — cool frosted glass, not flat black */}
@@ -422,26 +424,27 @@ export function TitlePreviewSheet({
 
                   <button
                     type="button"
-                    onClick={addToWatchlist}
-                    disabled={watchlistPending || watchlistSaved}
+                    onClick={toggleFavorite}
+                    aria-busy={favoritePending}
                     aria-label={
-                      watchlistSaved ? "On your watchlist" : "Add to watchlist"
+                      favoriteSaved
+                        ? "Remove from favorites"
+                        : "Add to favorites"
                     }
+                    aria-pressed={favoriteSaved}
                     className={cn(
                       "inline-flex size-11 items-center justify-center rounded-full border transition-[border-color,background-color,color,transform] active:scale-95",
-                      watchlistSaved
-                        ? "border-amber/40 bg-amber/15 text-amber"
-                        : "border-cream/20 bg-black/35 text-cream/85 hover:border-cream/40 hover:bg-black/50 hover:text-cream",
+                      favoriteSaved
+                        ? "border-red-400/40 bg-red-500/15 text-red-400"
+                        : "border-cream/20 bg-black/35 text-cream/85 hover:border-red-400/35 hover:bg-black/50 hover:text-red-400",
                     )}
                   >
-                    {watchlistPending ? (
-                      <Loader2 className="size-4 animate-spin" />
-                    ) : (
-                      <Plus
-                        className={cn("size-5", watchlistSaved && "rotate-45")}
-                        strokeWidth={2}
-                      />
-                    )}
+                    <Heart
+                      className="size-5"
+                      fill={favoriteSaved ? "currentColor" : "none"}
+                      strokeWidth={favoriteSaved ? 2.25 : 2}
+                      aria-hidden
+                    />
                   </button>
 
                   <button
