@@ -101,34 +101,9 @@ export function GenreSplitLayout({
       </header>
 
       <div className="relative mx-auto grid w-full flex-1 lg:grid-cols-[minmax(280px,22rem)_minmax(0,1fr)] xl:grid-cols-[minmax(300px,24rem)_minmax(0,1fr)]">
-        {/* Left rail — cover as full background */}
-        <aside className="relative hidden border-r border-cream/8 lg:block">
-          <div className="sticky top-16 h-[calc(100dvh-4rem)] overflow-hidden">
-            {cover ? (
-              <Image
-                src={cover}
-                alt=""
-                fill
-                priority
-                sizes="(min-width: 1024px) 24rem, 22rem"
-                className="absolute inset-0 object-cover object-center"
-              />
-            ) : (
-              <div className="absolute inset-0 bg-stage" />
-            )}
-            <div
-              aria-hidden
-              className="absolute inset-0 bg-linear-to-t from-background via-background/78 to-background/35"
-            />
-            <div
-              aria-hidden
-              className="absolute inset-0 bg-linear-to-r from-background/40 via-transparent to-background/55"
-            />
-            <div
-              aria-hidden
-              className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,color-mix(in_srgb,var(--amber)_16%,transparent),transparent_55%)]"
-            />
-
+        {/* Left rail — solid backdrop */}
+        <aside className="relative hidden border-r border-cream/8 bg-background lg:block">
+          <div className="sticky top-16 h-[calc(100dvh-4rem)] overflow-hidden bg-background">
             <div className="relative z-10 flex h-full flex-col px-6 py-8 xl:px-8 xl:py-10">
               <Link
                 href="/genres"
