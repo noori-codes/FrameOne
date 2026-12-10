@@ -119,7 +119,6 @@ export function MovieRow({
                   voteAverage={movie.vote_average}
                   year={movie.release_date?.slice(0, 4)}
                   mediaType={mediaType}
-                  priority={i < 2}
                 />
               ) : ranked ? (
                 <div className="relative flex items-end">
@@ -138,7 +137,6 @@ export function MovieRow({
                       mediaType={mediaType}
                       showFavorite={showFavorite}
                       initialFavorite={favoriteSet?.has(movie.id) ?? false}
-                      priority={i < 3}
                       sizes="(max-width: 640px) 140px, (max-width: 768px) 160px, (max-width: 1024px) 180px, 200px"
                     />
                   </div>

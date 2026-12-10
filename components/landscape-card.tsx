@@ -22,7 +22,6 @@ type LandscapeCardProps = {
   voteAverage?: number;
   year?: string;
   mediaType?: MediaKind;
-  priority?: boolean;
   className?: string;
 };
 
@@ -37,7 +36,6 @@ export function LandscapeCard({
   voteAverage,
   year,
   mediaType = "movie",
-  priority = false,
   className,
 }: LandscapeCardProps) {
   const preview = useTitlePreviewOptional();
@@ -72,7 +70,7 @@ export function LandscapeCard({
   return (
     <article
       className={cn(
-        "group relative isolate overflow-hidden rounded-xl bg-stage ring-1 ring-cream/10 transition-[transform,box-shadow,ring-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform hover:-translate-y-1 hover:ring-cream/20 hover:shadow-[0_28px_56px_-24px_rgba(0,0,0,0.9)]",
+        "group relative isolate overflow-hidden rounded-xl bg-stage ring-1 ring-cream/10 transition-[transform,box-shadow,ring-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:ring-cream/20 hover:shadow-[0_28px_56px_-24px_rgba(0,0,0,0.9)]",
         className,
       )}
     >
@@ -87,7 +85,6 @@ export function LandscapeCard({
             src={src!}
             alt=""
             fill
-            priority={priority}
             sizes="(max-width: 640px) 85vw, (max-width: 1024px) 42vw, 28vw"
             onError={() => setFailed(true)}
             className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"

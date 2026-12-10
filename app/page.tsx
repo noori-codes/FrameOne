@@ -22,22 +22,8 @@ import { tvShowAsMovie, type TmdbMovie } from "@/lib/tmdb";
  */
 
 async function HomeHero() {
-  const { slides, preload780, preload1280 } = await getHomeHeroPayload();
-
-  return (
-    <>
-      {preload780 && preload1280 ? (
-        <link
-          rel="preload"
-          as="image"
-          imageSrcSet={`${preload780} 780w, ${preload1280} 1280w`}
-          imageSizes="(max-width: 768px) 100vw, 92vw"
-          fetchPriority="high"
-        />
-      ) : null}
-      <HeroCarousel slides={slides} />
-    </>
-  );
+  const { slides } = await getHomeHeroPayload();
+  return <HeroCarousel slides={slides} />;
 }
 
 /**

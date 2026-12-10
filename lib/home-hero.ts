@@ -5,7 +5,6 @@ import {
   homeTmdbBundleHasContent,
 } from "@/lib/home-tmdb-bundle";
 import { getRedisClient } from "@/lib/redis";
-import { tmdbImageUrl } from "@/lib/tmdb-image-loader";
 import { backdropUrl, posterUrl, type TmdbMovie } from "@/lib/tmdb";
 
 const HERO_GROUP_SIZE = 3;
@@ -15,17 +14,14 @@ const REDIS_COOLDOWN_MS = 60_000;
 
 export type HomeHeroPayload = {
   slides: HeroSlide[];
-  preload780: string | null;
-  preload1280: string | null;
 };
 
 const EMPTY_HERO: HomeHeroPayload = {
   slides: [],
-  preload780: null,
-  preload1280: null,
 };
 
 let redisDisabledUntil = 0;
+let localHeroCache: { day: string; payload: HomeHeroPayload } | null = null;
 
 async function withRedisTimeout<T>(promise: Promise<T>): Promise<T> {
   let timeout: ReturnType<typeof setTimeout> | undefined;
@@ -113,6 +109,8 @@ function buildSlidesFromPools(
 export async function getHomeHeroPayload(): Promise<HomeHeroPayload> {
   const day = todayKey();
   const cacheKey = `frameone:home-hero:v2:${day}`;
+  if (localHeroCache?.day === day) return localHeroCache.payload;
+
   let redis = null;
 
   if (Date.now() >= redisDisabledUntil) {
@@ -129,6 +127,7 @@ export async function getHomeHeroPayload(): Promise<HomeHeroPayload> {
         redis.get<HomeHeroPayload>(cacheKey),
       );
       if (cached && Array.isArray(cached.slides) && cached.slides.length > 0) {
+        localHeroCache = { day, payload: cached };
         return cached;
       }
     } catch (err) {
@@ -149,12 +148,8 @@ export async function getHomeHeroPayload(): Promise<HomeHeroPayload> {
     );
     if (slides.length === 0) return EMPTY_HERO;
 
-    const firstBackdrop = slides[0]?.backdropUrl;
-    const payload = {
-      slides,
-      preload780: firstBackdrop ? tmdbImageUrl(firstBackdrop, 780) : null,
-      preload1280: firstBackdrop ? tmdbImageUrl(firstBackdrop, 1280) : null,
-    };
+    const payload = { slides };
+    localHeroCache = { day, payload };
 
     if (redis) {
       try {

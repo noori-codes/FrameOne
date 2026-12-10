@@ -245,7 +245,7 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
               src={slide.backdropUrl}
               alt=""
               fill
-              priority={index === 0}
+              preload={index === 0}
               sizes="(max-width: 768px) 100vw, 92vw"
               className="hero-backdrop object-cover object-[center_20%]"
             />
