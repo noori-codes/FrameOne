@@ -56,17 +56,25 @@ function buildSlidesFromPools(
   day: string,
 ): HeroSlide[] {
   const used = new Set<number>();
+  const dayIndex = Math.floor(
+    Date.parse(`${day}T00:00:00.000Z`) / (24 * 60 * 60 * 1000),
+  );
+
   function pickGroup(movies: TmdbMovie[], categoryLabel: string) {
     const picks: { movie: TmdbMovie; categoryLabel: string }[] = [];
+    const candidates = shuffleHeroPicks(
+      movies.filter(
+        (movie) =>
+          !used.has(movie.id) &&
+          movie.backdrop_path &&
+          !movie.genre_ids?.includes(16),
+      ),
+      categoryLabel,
+    );
 
-    for (const movie of movies) {
-      if (
-        used.has(movie.id) ||
-        !movie.backdrop_path ||
-        movie.genre_ids?.includes(16)
-      ) {
-        continue;
-      }
+    for (let offset = 0; offset < candidates.length; offset++) {
+      const movie = candidates[(dayIndex + offset) % candidates.length];
+      if (!movie || used.has(movie.id)) continue;
       used.add(movie.id);
       picks.push({ movie, categoryLabel });
       if (picks.length === HERO_GROUP_SIZE) break;
@@ -75,14 +83,15 @@ function buildSlidesFromPools(
     return picks;
   }
 
-  const picks = shuffleHeroPicks(
-    [
-      ...pickGroup(latestMovies, "Latest releases"),
-      ...pickGroup(topRated, "Top rated"),
-      ...pickGroup(trending, "Trending now"),
-    ],
-    day,
-  );
+  const selected = [
+    ...pickGroup(latestMovies, "Latest releases"),
+    ...pickGroup(topRated, "Top rated"),
+    ...pickGroup(trending, "Trending now"),
+  ];
+  const [featured, ...remaining] = selected;
+  const picks = featured
+    ? [featured, ...shuffleHeroPicks(remaining, day)]
+    : [];
 
   return picks.map(({ movie, categoryLabel }) => ({
     id: movie.id,
@@ -103,7 +112,7 @@ function buildSlidesFromPools(
  */
 export async function getHomeHeroPayload(): Promise<HomeHeroPayload> {
   const day = todayKey();
-  const cacheKey = `frameone:home-hero:v1:${day}`;
+  const cacheKey = `frameone:home-hero:v2:${day}`;
   let redis = null;
 
   if (Date.now() >= redisDisabledUntil) {
