@@ -4,10 +4,14 @@ import {
   getHomeTmdbBundle,
   homeTmdbBundleHasContent,
 } from "@/lib/home-tmdb-bundle";
+import { getRedisClient } from "@/lib/redis";
 import { tmdbImageUrl } from "@/lib/tmdb-image-loader";
 import { backdropUrl, posterUrl, type TmdbMovie } from "@/lib/tmdb";
 
 const HERO_GROUP_SIZE = 3;
+const HERO_CACHE_TTL_SECONDS = 24 * 60 * 60;
+const REDIS_TIMEOUT_MS = 200;
+const REDIS_COOLDOWN_MS = 60_000;
 
 export type HomeHeroPayload = {
   slides: HeroSlide[];
@@ -20,6 +24,30 @@ const EMPTY_HERO: HomeHeroPayload = {
   preload780: null,
   preload1280: null,
 };
+
+let redisDisabledUntil = 0;
+
+async function withRedisTimeout<T>(promise: Promise<T>): Promise<T> {
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<never>((_, reject) => {
+        timeout = setTimeout(
+          () => reject(new Error(`Hero Redis timed out after ${REDIS_TIMEOUT_MS}ms`)),
+          REDIS_TIMEOUT_MS,
+        );
+      }),
+    ]);
+  } finally {
+    if (timeout) clearTimeout(timeout);
+  }
+}
+
+function noteRedisFailure(error: unknown) {
+  redisDisabledUntil = Date.now() + REDIS_COOLDOWN_MS;
+  console.warn("Home hero Redis unavailable; using TMDB cache fallback:", error);
+}
 
 function buildSlidesFromPools(
   latestMovies: TmdbMovie[],
@@ -75,6 +103,31 @@ function buildSlidesFromPools(
  */
 export async function getHomeHeroPayload(): Promise<HomeHeroPayload> {
   const day = todayKey();
+  const cacheKey = `frameone:home-hero:v1:${day}`;
+  let redis = null;
+
+  if (Date.now() >= redisDisabledUntil) {
+    try {
+      redis = getRedisClient();
+    } catch (err) {
+      noteRedisFailure(err);
+    }
+  }
+
+  if (redis) {
+    try {
+      const cached = await withRedisTimeout(
+        redis.get<HomeHeroPayload>(cacheKey),
+      );
+      if (cached && Array.isArray(cached.slides) && cached.slides.length > 0) {
+        return cached;
+      }
+    } catch (err) {
+      noteRedisFailure(err);
+      redis = null;
+    }
+  }
+
   try {
     const bundle = await getHomeTmdbBundle();
     if (!homeTmdbBundleHasContent(bundle)) return EMPTY_HERO;
@@ -88,11 +141,23 @@ export async function getHomeHeroPayload(): Promise<HomeHeroPayload> {
     if (slides.length === 0) return EMPTY_HERO;
 
     const firstBackdrop = slides[0]?.backdropUrl;
-    return {
+    const payload = {
       slides,
       preload780: firstBackdrop ? tmdbImageUrl(firstBackdrop, 780) : null,
       preload1280: firstBackdrop ? tmdbImageUrl(firstBackdrop, 1280) : null,
     };
+
+    if (redis) {
+      try {
+        await withRedisTimeout(
+          redis.set(cacheKey, payload, { ex: HERO_CACHE_TTL_SECONDS }),
+        );
+      } catch (err) {
+        noteRedisFailure(err);
+      }
+    }
+
+    return payload;
   } catch (err) {
     console.warn("Home hero payload failed:", err);
     return EMPTY_HERO;

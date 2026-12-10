@@ -30,7 +30,7 @@
    - Prisma 7 + PostgreSQL
    - Auth.js (NextAuth v5)
    - TMDB API for metadata, posters, trailers, and images
-   - Optional Upstash Redis for shared TMDB response caching
+   - Optional Upstash Redis for shared TMDB and daily home hero caching
    - Optional S3-compatible storage for avatar uploads
 
    ## Prerequisites
@@ -97,7 +97,8 @@
 
    ### Upstash Redis
 
-   Set the following variables to enable a shared TMDB cache:
+   Set the following variables to enable shared TMDB response caching and a
+   daily cached home hero payload:
 
    - `UPSTASH_REDIS_REST_URL`
    - `UPSTASH_REDIS_REST_TOKEN`
