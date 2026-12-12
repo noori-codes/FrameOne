@@ -14,10 +14,6 @@ import {
 import { LinkPendingOverlay } from "@/components/link-pending-overlay";
 import { MovieCard } from "@/components/movie-card";
 import {
-  ShelfFilterChip,
-  ShelfFilterGroup,
-} from "@/components/shelf-filter-chip";
-import {
   DETAIL_INSET,
   INSET_STAGE,
   PAGE_GUTTER,
@@ -314,9 +310,9 @@ export function SearchExperience({
   return (
     <main className="relative flex min-h-dvh w-full flex-1 flex-col bg-background">
       <div
-        className={cn("w-full pt-3 pb-3 sm:pt-3.5 sm:pb-4", DETAIL_INSET)}
+        className={cn("w-full pt-2 pb-3 sm:pt-3.5 sm:pb-4", DETAIL_INSET)}
       >
-        <header className={cn(INSET_STAGE, "min-h-[min(42vh,380px)]")}>
+        <header className={cn(INSET_STAGE, "sm:min-h-[min(30vh,320px)]")}>
           {atmosphere ? (
             <Image
               src={atmosphere}
@@ -324,7 +320,7 @@ export function SearchExperience({
               fill
               priority
               sizes="100vw"
-              className="absolute inset-0 object-cover object-[center_22%] opacity-40"
+              className="absolute inset-0 object-cover object-[center_22%] opacity-25"
             />
           ) : (
             <div
@@ -338,15 +334,15 @@ export function SearchExperience({
           />
           <div className="film-grain absolute inset-0" />
 
-          <div className="relative z-10 mx-auto flex w-full max-w-2xl flex-col px-5 pt-14 pb-8 sm:px-8 sm:pt-16 sm:pb-10 lg:px-10">
+          <div className="relative z-10 mx-auto flex w-full max-w-2xl flex-col px-5 pt-7 pb-5 sm:px-8 sm:pt-14 sm:pb-8 lg:px-10">
             <p className="text-[10px] font-semibold tracking-[0.2em] text-amber uppercase">
               Discover
             </p>
-            <h1 className="mt-2 font-display text-4xl leading-[0.9] tracking-tight text-cream sm:text-5xl lg:text-6xl">
+            <h1 className="mt-1.5 font-display text-3xl leading-none tracking-tight text-cream sm:mt-2 sm:text-5xl lg:text-6xl">
               Search
             </h1>
 
-            <label className="relative mt-6 block w-full sm:mt-7">
+            <label className="relative mt-4 block w-full sm:mt-7">
               <span className="sr-only">Search titles</span>
               <SearchIcon
                 className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-cream/40 sm:left-5 sm:size-5"
@@ -358,7 +354,6 @@ export function SearchExperience({
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Titles, shows, anything…"
-                autoFocus
                 autoComplete="off"
                 autoCorrect="off"
                 spellCheck={false}
@@ -388,19 +383,6 @@ export function SearchExperience({
                 ) : null}
               </span>
             </label>
-
-            {!query && genres.length > 0 ? (
-              <ShelfFilterGroup
-                label="Browse genres"
-                className="mt-5 flex-wrap justify-start sm:mt-6"
-              >
-                {genres.map((genre) => (
-                  <ShelfFilterChip key={genre.id} href={`/genres/${genre.id}`}>
-                    {genre.name}
-                  </ShelfFilterChip>
-                ))}
-              </ShelfFilterGroup>
-            ) : null}
 
             {query ? (
               <p
@@ -434,7 +416,35 @@ export function SearchExperience({
         </header>
       </div>
 
-      <div className={cn("relative w-full flex-1 py-8 sm:py-10", PAGE_GUTTER)}>
+      <div className={cn("relative w-full flex-1 py-5 sm:py-10", PAGE_GUTTER)}>
+        {!query && genres.length > 0 ? (
+          <section aria-labelledby="search-genres-heading" className="mb-8">
+            <div className="mb-3 flex items-baseline justify-between gap-3">
+              <h2
+                id="search-genres-heading"
+                className="font-display text-xl tracking-tight text-cream sm:text-2xl"
+              >
+                Browse by genre
+              </h2>
+              <span className="text-xs text-cream/40">Pick a mood</span>
+            </div>
+            <nav
+              aria-label="Browse genres"
+              className="movie-row-scroller flex gap-2 overflow-x-auto pb-2"
+            >
+              {genres.map((genre) => (
+                <Link
+                  key={genre.id}
+                  href={`/genres/${genre.id}`}
+                  className="inline-flex min-h-10 shrink-0 items-center rounded-full border border-cream/15 bg-cream/[0.04] px-3.5 text-sm text-cream/75 transition-colors hover:border-amber/40 hover:bg-cream/[0.08] hover:text-cream focus-visible:border-amber/60"
+                >
+                  {genre.name}
+                </Link>
+              ))}
+            </nav>
+          </section>
+        ) : null}
+
         {error && results.length === 0 && query ? (
           <div
             className="mb-8 rounded-2xl border border-red-400/20 bg-red-500/10 px-5 py-4"
@@ -482,7 +492,7 @@ export function SearchExperience({
                   aria-labelledby="search-spotlight-heading"
                   className="relative overflow-hidden rounded-[1.35rem] bg-stage ring-1 ring-cream/10 sm:rounded-[1.5rem]"
                 >
-                  <div className="relative min-h-[16rem] sm:min-h-[18rem]">
+                  <div className="relative min-h-[12rem] sm:min-h-[18rem]">
                     {spotlightBackdrop ? (
                       <Image
                         src={spotlightBackdrop}
@@ -495,13 +505,13 @@ export function SearchExperience({
                     ) : null}
                     <div
                       aria-hidden
-                      className="absolute inset-0 bg-linear-to-r from-background via-background/75 to-background/20"
+                      className="absolute inset-0 bg-linear-to-r from-background/95 via-background/85 to-background/60 sm:from-background sm:via-background/75 sm:to-background/20"
                     />
-                    <div className="relative flex flex-col gap-5 p-5 sm:flex-row sm:items-end sm:gap-8 sm:p-8">
+                    <div className="relative flex min-h-[12rem] items-center gap-4 p-4 sm:min-h-[18rem] sm:items-end sm:gap-8 sm:p-8">
                       {spotlightPoster ? (
                         <Link
                           href={spotlightHref}
-                          className="relative aspect-2/3 w-28 shrink-0 overflow-hidden rounded-lg ring-1 ring-cream/20 sm:w-36"
+                          className="relative aspect-2/3 w-20 shrink-0 overflow-hidden rounded-lg ring-1 ring-cream/20 sm:w-36"
                         >
                           <Image
                             src={spotlightPoster}
@@ -513,13 +523,13 @@ export function SearchExperience({
                           />
                         </Link>
                       ) : null}
-                      <div className="min-w-0 pb-1">
+                        <div className="min-w-0 flex-1 pb-1">
                         <p className="text-[10px] font-semibold tracking-[0.22em] text-amber uppercase">
                           {spotlightKind === "taste" ? "For you" : "Spotlight"}
                         </p>
                         <h2
                           id="search-spotlight-heading"
-                          className="mt-2 font-display text-4xl leading-none tracking-tight text-cream sm:text-5xl"
+                          className="mt-1.5 line-clamp-2 font-display text-2xl leading-tight tracking-tight text-cream sm:mt-2 sm:text-5xl sm:leading-none"
                         >
                           <Link
                             href={spotlightHref}
@@ -528,24 +538,24 @@ export function SearchExperience({
                             {spotlight.title}
                           </Link>
                         </h2>
-                        <p className="mt-3 max-w-lg text-sm text-cream/55">
+                        <p className="mt-2 line-clamp-2 max-w-lg text-xs leading-relaxed text-cream/55 sm:mt-3 sm:text-sm">
                           {spotlightKind === "taste" && taste
                             ? taste.reason === "rated"
                               ? `Because you rated ${taste.seedTitle}`
                               : `Because you watched ${taste.seedTitle}`
                             : "Trending on TMDB today — tap search or open the title."}
                         </p>
-                        <div className="mt-5 flex flex-wrap gap-2.5">
+                        <div className="mt-3 flex flex-wrap gap-2 sm:mt-5 sm:gap-2.5">
                           <Link
                             href={spotlightHref}
-                            className="inline-flex min-h-10 items-center rounded-md bg-amber px-4 text-sm font-semibold text-[color:var(--on-amber)] transition-colors hover:bg-(--amber-dim) hover:text-cream"
+                            className="inline-flex min-h-9 items-center rounded-md bg-amber px-3 text-xs font-semibold text-[color:var(--on-amber)] transition-colors hover:bg-(--amber-dim) hover:text-cream sm:min-h-10 sm:px-4 sm:text-sm"
                           >
                             Open title
                           </Link>
                           <button
                             type="button"
                             onClick={() => applySuggestion(spotlight.title)}
-                            className="inline-flex min-h-10 items-center rounded-md border border-cream/20 bg-black/35 px-4 text-sm text-cream/80 transition-colors hover:border-cream/40 hover:text-cream"
+                            className="inline-flex min-h-9 items-center rounded-md border border-cream/20 bg-black/35 px-3 text-xs text-cream/80 transition-colors hover:border-cream/40 hover:text-cream sm:min-h-10 sm:px-4 sm:text-sm"
                           >
                             Search “{spotlight.title}”
                           </button>
