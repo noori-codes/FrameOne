@@ -2,9 +2,10 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { AuthShell } from "@/components/auth-shell";
 import { VerifyEmailForm } from "@/components/verify-email-form";
+import { sanitizeCallbackUrl } from "@/lib/auth-validation";
 
 type VerifyEmailPageProps = {
-  searchParams: Promise<{ email?: string }>;
+  searchParams: Promise<{ email?: string; callbackUrl?: string }>;
 };
 
 export default async function VerifyEmailPage({
@@ -13,9 +14,10 @@ export default async function VerifyEmailPage({
   const session = await auth();
   if (session?.user) redirect("/");
 
-  const { email: emailRaw } = await searchParams;
+  const { email: emailRaw, callbackUrl: callbackRaw } = await searchParams;
   const email = emailRaw?.trim().toLowerCase() ?? "";
   if (!email) redirect("/signup");
+  const callbackUrl = sanitizeCallbackUrl(callbackRaw);
 
   return (
     <AuthShell
@@ -30,7 +32,7 @@ export default async function VerifyEmailPage({
       }
       panelLine="One quick code — then your favorites and watchlist are ready to go."
     >
-      <VerifyEmailForm email={email} />
+      <VerifyEmailForm email={email} callbackUrl={callbackUrl} />
     </AuthShell>
   );
 }

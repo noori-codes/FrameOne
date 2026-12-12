@@ -20,9 +20,13 @@ const initial: AuthFormState = {};
 
 type VerifyEmailFormProps = {
   email: string;
+  callbackUrl: string;
 };
 
-export function VerifyEmailForm({ email }: VerifyEmailFormProps) {
+export function VerifyEmailForm({
+  email,
+  callbackUrl,
+}: VerifyEmailFormProps) {
   const [verifyState, verifyAction, verifying] = useActionState(
     verifyEmail,
     initial,
@@ -36,6 +40,7 @@ export function VerifyEmailForm({ email }: VerifyEmailFormProps) {
     <div className="flex w-full flex-col gap-6">
       <form action={verifyAction} className="flex flex-col gap-5">
         <input type="hidden" name="email" value={email} />
+        <input type="hidden" name="callbackUrl" value={callbackUrl} />
 
         <AuthField
           label="6-digit code"
@@ -73,6 +78,9 @@ export function VerifyEmailForm({ email }: VerifyEmailFormProps) {
         />
 
         {verifyState.error ? <AuthError>{verifyState.error}</AuthError> : null}
+        {verifyState.message ? (
+          <AuthStatus>{verifyState.message}</AuthStatus>
+        ) : null}
 
         <AuthSubmitButton pending={verifying} pendingLabel="Verifying…">
           Verify & continue

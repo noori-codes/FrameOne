@@ -4,12 +4,14 @@ import bcrypt from "bcryptjs";
 import { AuthError } from "next-auth";
 import { redirect } from "next/navigation";
 import { signIn } from "@/auth";
+import { Prisma } from "@/lib/generated/prisma/client";
 import {
   EMAIL_MAX,
   isValidEmail,
   NAME_MAX,
   PASSWORD_MAX,
   PASSWORD_MIN,
+  sanitizeCallbackUrl,
 } from "@/lib/auth-validation";
 import {
   issuePasswordResetOtp,
@@ -22,10 +24,36 @@ import { prisma } from "@/lib/prisma";
 
 export type AuthFormState = {
   error?: string;
+  message?: string;
   success?: boolean;
   /** Set after signup — UI can route to verify. */
   verifyEmail?: string;
 };
+
+function isPrismaDatabaseError(error: unknown) {
+  if (
+    error instanceof Prisma.PrismaClientInitializationError ||
+    error instanceof Prisma.PrismaClientKnownRequestError ||
+    error instanceof Prisma.PrismaClientUnknownRequestError
+  ) {
+    return true;
+  }
+
+  return (
+    error instanceof AuthError &&
+    isPrismaDatabaseError(error.cause?.err ?? error.cause)
+  );
+}
+
+function databaseErrorState(
+  error: unknown,
+  operation: string,
+  message = "Account services are temporarily unavailable. Please try again shortly.",
+): AuthFormState {
+  if (!isPrismaDatabaseError(error)) throw error;
+  console.error(`${operation} failed:`, error);
+  return { error: message };
+}
 
 export async function signup(
   _prev: AuthFormState,
@@ -51,42 +79,67 @@ export async function signup(
     return { error: `Password must be at most ${PASSWORD_MAX} characters.` };
   }
 
-  const existing = await prisma.user.findUnique({ where: { email } });
+  let existing: { id: string; emailVerified: Date | null } | null;
+  try {
+    existing = await prisma.user.findUnique({
+      where: { email },
+      select: { id: true, emailVerified: true },
+    });
+  } catch (error) {
+    return databaseErrorState(error, "Sign-up account lookup");
+  }
+
   if (existing?.emailVerified) {
     return { error: "An account with that email already exists." };
   }
 
   const hashed = await bcrypt.hash(password, 10);
 
-  if (existing && !existing.emailVerified) {
-    // Allow retrying signup for an unverified row
-    await prisma.user.update({
-      where: { id: existing.id },
-      data: {
-        name: name || null,
-        password: hashed,
-      },
-    });
-  } else {
-    await prisma.user.create({
-      data: {
-        name: name || null,
-        email,
-        password: hashed,
-        emailVerified: null,
-      },
-    });
+  try {
+    if (existing && !existing.emailVerified) {
+      // Allow retrying signup for an unverified row
+      await prisma.user.update({
+        where: { id: existing.id },
+        data: {
+          name: name || null,
+          password: hashed,
+        },
+      });
+    } else {
+      await prisma.user.create({
+        data: {
+          name: name || null,
+          email,
+          password: hashed,
+          emailVerified: null,
+        },
+      });
+    }
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      return { error: "An account with that email already exists." };
+    }
+    return databaseErrorState(error, "Sign-up account save");
   }
 
   try {
     await issueSignupOtp(email);
   } catch (err) {
+    if (isPrismaDatabaseError(err)) {
+      const state = databaseErrorState(
+        err,
+        "Sign-up verification setup",
+        "Your account was saved, but verification is temporarily unavailable.",
+      );
+      return { ...state, verifyEmail: email };
+    }
     console.error("Failed to send verification email:", err);
-    const detail = err instanceof Error ? err.message : "";
     return {
-      error: detail
-        ? `Account saved, but we couldn’t send the verification email. ${detail}`
-        : "Account saved, but we couldn’t send the verification email. Check email settings and try again.",
+      error:
+        "Your account was saved, but we couldn’t send the verification email. Try again or request a new code.",
       verifyEmail: email,
     };
   }
@@ -101,25 +154,43 @@ export async function verifyEmail(
   const email = normalizeEmail(String(formData.get("email") ?? ""));
   const code = String(formData.get("code") ?? "");
   const password = String(formData.get("password") ?? "");
+  const callbackUrl = sanitizeCallbackUrl(formData.get("callbackUrl"));
 
   if (!email || !code) {
     return { error: "Email and verification code are required." };
   }
 
-  const checked = await verifySignupOtp(email, code);
+  let checked: Awaited<ReturnType<typeof verifySignupOtp>>;
+  try {
+    checked = await verifySignupOtp(email, code);
+  } catch (error) {
+    return databaseErrorState(error, "Email verification");
+  }
   if (!checked.ok) {
     return { error: checked.error };
   }
 
-  const user = await prisma.user.findUnique({ where: { email } });
+  let user: { id: string } | null;
+  try {
+    user = await prisma.user.findUnique({
+      where: { email },
+      select: { id: true },
+    });
+  } catch (error) {
+    return databaseErrorState(error, "Verified account lookup");
+  }
   if (!user) {
     return { error: "No account found for that email. Sign up again." };
   }
 
-  await prisma.user.update({
-    where: { id: user.id },
-    data: { emailVerified: new Date() },
-  });
+  try {
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { emailVerified: new Date() },
+    });
+  } catch (error) {
+    return databaseErrorState(error, "Email verification save");
+  }
 
   // Optional: auto sign-in if they also submitted password on verify form
   if (password) {
@@ -127,20 +198,29 @@ export async function verifyEmail(
       await signIn("credentials", {
         email,
         password,
-        redirectTo: "/",
+        redirectTo: callbackUrl,
       });
     } catch (error) {
-      if (error instanceof AuthError) {
+      if (isPrismaDatabaseError(error)) {
+        console.error("Verified account auto sign-in failed:", error);
         return {
           success: true,
-          error: "Email verified — sign in with your password.",
+          message:
+            "Email verified, but sign-in is temporarily unavailable. Please sign in shortly.",
         };
+      }
+      if (error instanceof AuthError) {
+        redirect(
+            `/signin?verified=1&callbackUrl=${encodeURIComponent(callbackUrl)}`,
+        );
       }
       throw error;
     }
   }
 
-  redirect("/signin?verified=1");
+  redirect(
+    `/signin?verified=1&callbackUrl=${encodeURIComponent(callbackUrl)}`,
+  );
 }
 
 export async function resendVerificationCode(
@@ -150,7 +230,15 @@ export async function resendVerificationCode(
   const email = normalizeEmail(String(formData.get("email") ?? ""));
   if (!email) return { error: "Email is required." };
 
-  const user = await prisma.user.findUnique({ where: { email } });
+  let user: { emailVerified: Date | null } | null;
+  try {
+    user = await prisma.user.findUnique({
+      where: { email },
+      select: { emailVerified: true },
+    });
+  } catch (error) {
+    return databaseErrorState(error, "Verification account lookup");
+  }
   if (!user) {
     return { error: "No account found for that email." };
   }
@@ -185,10 +273,16 @@ export async function login(
     return { error: "Invalid email or password." };
   }
 
-  const user = await prisma.user.findUnique({
-    where: { email },
-    select: { emailVerified: true },
-  });
+  const redirectTo = sanitizeCallbackUrl(formData.get("callbackUrl"));
+  let user: { emailVerified: Date | null } | null;
+  try {
+    user = await prisma.user.findUnique({
+      where: { email },
+      select: { emailVerified: true },
+    });
+  } catch (error) {
+    return databaseErrorState(error, "Sign-in account lookup");
+  }
 
   if (user && !user.emailVerified) {
     try {
@@ -196,14 +290,10 @@ export async function login(
     } catch {
       // Still send them to verify even if resend fails
     }
-    redirect(`/verify-email?email=${encodeURIComponent(email)}`);
+    redirect(
+      `/verify-email?email=${encodeURIComponent(email)}&callbackUrl=${encodeURIComponent(redirectTo)}`,
+    );
   }
-
-  const callbackRaw = String(formData.get("callbackUrl") ?? "").trim();
-  const redirectTo =
-    callbackRaw.startsWith("/") && !callbackRaw.startsWith("//")
-      ? callbackRaw
-      : "/";
 
   try {
     await signIn("credentials", {
@@ -212,6 +302,9 @@ export async function login(
       redirectTo,
     });
   } catch (error) {
+    if (isPrismaDatabaseError(error)) {
+      return databaseErrorState(error, "Credential sign-in");
+    }
     if (error instanceof AuthError) {
       return { error: "Invalid email or password." };
     }

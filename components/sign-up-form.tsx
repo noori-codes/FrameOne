@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { signup, type AuthFormState } from "@/app/actions/auth";
 import {
@@ -77,6 +78,14 @@ export function SignUpForm() {
       />
 
       {state.error ? <AuthError>{state.error}</AuthError> : null}
+      {state.verifyEmail ? (
+        <Link
+          href={`/verify-email?email=${encodeURIComponent(state.verifyEmail)}`}
+          className="text-center text-sm font-medium text-amber underline decoration-amber/30 underline-offset-4 transition-colors hover:text-cream"
+        >
+          Continue to email verification
+        </Link>
+      ) : null}
 
       <AuthSubmitButton pending={pending} pendingLabel="Creating account…">
         Create account

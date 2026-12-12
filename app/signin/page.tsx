@@ -1,5 +1,6 @@
 import { AuthShell } from "@/components/auth-shell";
 import { SignInForm } from "@/components/sign-in-form";
+import { sanitizeCallbackUrl } from "@/lib/auth-validation";
 
 type SignInPageProps = {
   searchParams: Promise<{
@@ -15,10 +16,7 @@ type SignInPageProps = {
  */
 export default async function SignInPage({ searchParams }: SignInPageProps) {
   const { callbackUrl: raw, verified, reset } = await searchParams;
-  const callbackUrl =
-    typeof raw === "string" && raw.startsWith("/") && !raw.startsWith("//")
-      ? raw
-      : "/";
+  const callbackUrl = sanitizeCallbackUrl(raw);
 
   return (
     <AuthShell

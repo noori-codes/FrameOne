@@ -33,6 +33,7 @@ type HeroCarouselProps = {
 
 /** Every slide stays this long — progress bar and advance share the same clock. */
 const AUTO_MS = 9000;
+const HERO_BACKDROP_SIZES = "(max-width: 480px) 250px, 92vw";
 
 function splitHeroTitle(title: string): [string, string | null] {
   const words = title.trim().split(/\s+/);
@@ -249,7 +250,7 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
               preload={index === 0 ? true : undefined}
               loading={index === 0 ? undefined : "eager"}
               fetchPriority={index === 0 ? undefined : "high"}
-              sizes="(max-width: 768px) 100vw, 92vw"
+              sizes={HERO_BACKDROP_SIZES}
               className="hero-backdrop object-cover object-[center_20%]"
             />
           ) : (
@@ -263,7 +264,7 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
               fill
               loading="eager"
               fetchPriority="low"
-              sizes="(max-width: 768px) 100vw, 92vw"
+              sizes={HERO_BACKDROP_SIZES}
               className="pointer-events-none absolute inset-0 object-cover opacity-0"
             />
           ) : null}
