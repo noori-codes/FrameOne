@@ -68,10 +68,14 @@ body {
   background-attachment: fixed;
 }
 
-/* Guest nudge present → reserve space without JS (avoids CLS). Mobile only. */
+/* Reserve space only for fixed mobile chrome that is actually present. */
 @media (max-width: 767px) {
+  body:has(.mobile-tab-bar) {
+    padding-bottom: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
   body:has(.guest-nudge) {
-    padding-bottom: calc(4rem + 5.5rem);
+    padding-bottom: calc(8.5rem + env(safe-area-inset-bottom, 0px));
   }
 }
 

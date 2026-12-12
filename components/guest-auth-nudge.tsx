@@ -95,7 +95,7 @@ export function GuestAuthNudge() {
           <p className="truncate text-[10px] font-semibold tracking-[0.22em] text-amber uppercase sm:text-[11px]">
             Save your seat
           </p>
-          <p className="mt-0.5 truncate text-sm text-cream/78 sm:text-[15px]">
+          <p className="mt-0.5 truncate text-sm text-cream/78 max-[380px]:hidden sm:text-[15px]">
             Keep favorites, a watchlist, and notes — free forever.
           </p>
         </div>
@@ -103,7 +103,7 @@ export function GuestAuthNudge() {
         <div className="relative flex shrink-0 items-center gap-2">
           <Link
             href={`/signin?callbackUrl=${callback}`}
-            className="inline-flex min-h-9 items-center rounded-full border border-cream/20 bg-cream/[0.03] px-3.5 text-xs font-medium text-cream/90 transition-[border-color,background-color,color,transform] hover:border-cream/40 hover:bg-cream/[0.06] hover:text-cream active:scale-[0.98] sm:min-h-10 sm:px-4 sm:text-sm"
+            className="inline-flex min-h-9 items-center rounded-full border border-cream/20 bg-cream/[0.03] px-3.5 text-xs font-medium text-cream/90 transition-[border-color,background-color,color,transform] hover:border-cream/40 hover:bg-cream/[0.06] hover:text-cream active:scale-[0.98] max-[359px]:hidden sm:min-h-10 sm:px-4 sm:text-sm"
           >
             Sign in
           </Link>

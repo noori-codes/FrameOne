@@ -237,7 +237,7 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
       aria-roledescription="carousel"
       aria-label="Featured movies"
     >
-      <div className="relative flex min-h-[min(78dvh,820px)] flex-col overflow-hidden rounded-[1.5rem] bg-stage shadow-[0_32px_80px_-40px_rgba(0,0,0,0.9)] ring-1 ring-cream/10 sm:rounded-[1.75rem]">
+      <div className="relative flex min-h-[min(68dvh,680px)] flex-col overflow-hidden rounded-[1.5rem] bg-stage shadow-[0_32px_80px_-40px_rgba(0,0,0,0.9)] ring-1 ring-cream/10 sm:min-h-[min(78dvh,820px)] sm:rounded-[1.75rem]">
         <div aria-hidden className="absolute inset-0 overflow-hidden">
           {slide.backdropUrl ? (
             <Image
