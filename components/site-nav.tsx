@@ -1,6 +1,18 @@
 "use client";
 
-import { Menu, Search, X } from "lucide-react";
+import {
+  BarChart3,
+  Bookmark,
+  ChevronRight,
+  Clapperboard,
+  Heart,
+  Home,
+  LayoutGrid,
+  Menu,
+  Search,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -37,7 +49,18 @@ const shelfLinks = [
   { href: "/stats", label: "Stats", auth: true },
 ] as const;
 
-const links = [...browseLinks, ...shelfLinks] as const;
+const mobileBrowseLinks = [
+  { href: "/", label: "Home", icon: Home },
+  { href: "/search", label: "Search", icon: Search },
+  { href: "/genres", label: "Genres", icon: LayoutGrid },
+] as const;
+
+const mobileShelfLinks = [
+  { href: "/favorites", label: "Favorites", icon: Heart },
+  { href: "/watchlist", label: "Watchlist", icon: Bookmark },
+  { href: "/watched", label: "Watched", icon: Clapperboard },
+  { href: "/stats", label: "Stats", icon: BarChart3 },
+] as const;
 
 const AUTH_PATHS = new Set([
   "/signin",
@@ -49,6 +72,52 @@ const AUTH_PATHS = new Set([
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
+
+function MobileMenuLink({
+  href,
+  label,
+  icon: Icon,
+  active,
+  onClick,
+}: {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  active: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <Link
+      href={href}
+      onClick={onClick}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "group flex min-h-14 items-center gap-3 rounded-2xl border px-3.5 py-2.5 transition-[background-color,border-color,color]",
+        active
+          ? "border-amber/20 bg-amber/[0.08] text-cream"
+          : "border-transparent text-cream/75 hover:border-cream/10 hover:bg-cream/[0.04] hover:text-cream",
+      )}
+    >
+      <span
+        className={cn(
+          "inline-flex size-10 shrink-0 items-center justify-center rounded-xl border transition-colors",
+          active
+            ? "border-amber/20 bg-amber/10 text-amber"
+            : "border-cream/10 bg-cream/[0.03] text-cream/60 group-hover:text-cream/85",
+        )}
+      >
+        <Icon className="size-[18px]" strokeWidth={1.8} aria-hidden />
+      </span>
+      <span className="flex-1 text-[15px] font-medium tracking-wide">
+        {label}
+      </span>
+      <ChevronRight
+        className="size-4 text-cream/25 transition-transform group-hover:translate-x-0.5 group-hover:text-cream/55"
+        aria-hidden
+      />
+    </Link>
+  );
+}
 
 function useScrolled(threshold = 24) {
   return useSyncExternalStore(
@@ -164,7 +233,6 @@ export function SiteNav({ user }: SiteNavProps) {
     return null;
   }
 
-  const visibleLinks = links.filter((l) => !("auth" in l && l.auth) || user);
   const isActive = (href: string) =>
     pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
   const onHome = pathname === "/";
@@ -183,78 +251,128 @@ export function SiteNav({ user }: SiteNavProps) {
               type="button"
               tabIndex={-1}
               aria-label="Close menu"
-              className="absolute inset-0 bg-black/75 backdrop-blur-md"
+              className="absolute inset-0 bg-black/70 backdrop-blur-sm"
               onClick={close}
             />
-            <div className="glass-panel absolute inset-x-0 top-0 overflow-hidden rounded-b-3xl px-5 pb-7 pt-[env(safe-area-inset-top)] shadow-[0_32px_64px_-28px_rgba(0,0,0,0.95)]">
+            <aside className="glass-panel absolute inset-y-0 right-0 flex w-[min(22rem,92vw)] flex-col overflow-y-auto rounded-l-[2rem] border-y-0 border-r-0 bg-background/95 px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] shadow-[-24px_0_64px_-28px_rgba(0,0,0,0.95)] backdrop-blur-2xl">
               <div
                 aria-hidden
-                className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-amber/50 to-transparent"
+                className="pointer-events-none absolute inset-y-0 left-0 w-px bg-linear-to-b from-transparent via-amber/30 to-transparent"
               />
-              <div className="flex h-14 items-center justify-between gap-3 sm:h-16">
-                <p
-                  id={titleId}
-                  className="font-display text-lg tracking-tight text-cream "
-                >
-                  Menu
-                </p>
+              <div className="flex h-12 shrink-0 items-center justify-between gap-3">
+                <BrandLogo size="sm" withWordmark />
                 <button
                   ref={closeButtonRef}
                   type="button"
                   onClick={close}
                   aria-label="Close menu"
-                  className="inline-flex size-10 items-center justify-center rounded-full border border-cream/12 bg-cream/[0.03] text-cream/70 transition-[border-color,color,background-color] hover:border-cream/30 hover:bg-cream/[0.06] hover:text-cream"
+                  className="inline-flex size-11 items-center justify-center rounded-full border border-cream/12 bg-cream/[0.03] text-cream/70 transition-[border-color,background-color,color] hover:border-cream/30 hover:bg-cream/[0.06] hover:text-cream"
                 >
                   <X className="h-5 w-5" strokeWidth={1.75} />
                 </button>
               </div>
 
-              <nav className="mt-3 flex flex-col gap-1">
-                {visibleLinks.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    onClick={close}
-                    aria-current={isActive(link.href) ? "page" : undefined}
-                    className={cn(
-                      "rounded-2xl px-4 py-3.5 text-base tracking-wide transition-[background-color,color,box-shadow]",
-                      isActive(link.href)
-                        ? "bg-amber/12 text-amber shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--amber)_22%,transparent)]"
-                        : "text-cream/75 hover:bg-cream/[0.04] hover:text-cream",
-                    )}
-                  >
-                    {link.label}
-                  </Link>
-                ))}
+              <div className="mt-8">
+                <p className="text-[10px] font-semibold tracking-[0.22em] text-amber uppercase">
+                  Your movie space
+                </p>
+                <h2
+                  id={titleId}
+                  className="mt-2 font-display text-3xl leading-tight tracking-tight text-cream"
+                >
+                  Explore FrameOne
+                </h2>
+                <p className="mt-2 max-w-xs text-sm leading-relaxed text-cream/50">
+                  Find something worth watching tonight.
+                </p>
+              </div>
+
+              <nav aria-label="Mobile menu" className="mt-7">
+                <p className="mb-2 px-1 text-[10px] font-semibold tracking-[0.18em] text-cream/35 uppercase">
+                  Discover
+                </p>
+                <div className="flex flex-col gap-1.5">
+                  {mobileBrowseLinks.map((link) => (
+                    <MobileMenuLink
+                      key={link.href}
+                      {...link}
+                      active={isActive(link.href)}
+                      onClick={close}
+                    />
+                  ))}
+                </div>
+
                 {user ? (
-                  <Link
-                    href="/profile"
-                    onClick={close}
-                    className="rounded-2xl px-4 py-3.5 text-base tracking-wide text-cream/75 transition-[background-color,color] hover:bg-cream/[0.04] hover:text-cream"
-                  >
-                    Account
-                  </Link>
-                ) : (
-                  <div className="mt-4 flex flex-col gap-2.5">
-                    <Link
-                      href="/signin"
-                      onClick={close}
-                      className="rounded-full border border-cream/15 bg-cream/[0.03] px-4 py-3 text-center text-sm font-medium text-cream transition-[border-color,background-color] hover:border-cream/35 hover:bg-cream/[0.06]"
-                    >
-                      Sign in
-                    </Link>
-                    <Link
-                      href="/signup"
-                      onClick={close}
-                      className="cta-shine group relative overflow-hidden rounded-full bg-amber px-4 py-3 text-center text-sm font-semibold text-[color:var(--on-amber)] transition-[background-color,box-shadow] hover:bg-(--amber-dim) hover:text-cream"
-                    >
-                      <span className="cta-shine-beam pointer-events-none absolute inset-0" />
-                      <span className="relative">Join free</span>
-                    </Link>
+                  <div className="mt-7">
+                    <p className="mb-2 px-1 text-[10px] font-semibold tracking-[0.18em] text-cream/35 uppercase">
+                      Your library
+                    </p>
+                    <div className="flex flex-col gap-1.5">
+                      {mobileShelfLinks.map((link) => (
+                        <MobileMenuLink
+                          key={link.href}
+                          {...link}
+                          active={isActive(link.href)}
+                          onClick={close}
+                        />
+                      ))}
+                    </div>
                   </div>
-                )}
+                ) : null}
               </nav>
-            </div>
+
+              {user ? (
+                <Link
+                  href="/profile"
+                  onClick={close}
+                  className="mt-auto flex items-center gap-3 rounded-2xl border border-cream/10 bg-cream/[0.03] p-3 transition-colors hover:bg-cream/[0.06]"
+                >
+                  <UserAvatar
+                    name={user.name}
+                    email={user.email}
+                    image={user.image}
+                    size="md"
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[10px] font-semibold tracking-[0.16em] text-cream/35 uppercase">
+                      Account
+                    </span>
+                    <span className="mt-0.5 block truncate text-sm font-medium text-cream/85">
+                      {user.name ?? user.email ?? "Your profile"}
+                    </span>
+                  </span>
+                  <ChevronRight className="size-4 text-cream/35" aria-hidden />
+                </Link>
+              ) : (
+                <div className="mt-auto pt-8">
+                  <div className="rounded-3xl border border-cream/10 bg-cream/[0.03] p-4">
+                    <p className="font-display text-lg text-cream">
+                      Keep your favorites close.
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-cream/50">
+                      Save titles, build a watchlist, and track what you watch.
+                    </p>
+                    <div className="mt-4 grid grid-cols-2 gap-2">
+                      <Link
+                        href="/signin"
+                        onClick={close}
+                        className="inline-flex min-h-11 items-center justify-center rounded-full border border-cream/15 px-3 text-sm font-medium text-cream/85 transition-colors hover:border-cream/30 hover:text-cream"
+                      >
+                        Sign in
+                      </Link>
+                      <Link
+                        href="/signup"
+                        onClick={close}
+                        className="cta-shine group relative inline-flex min-h-11 items-center justify-center overflow-hidden rounded-full bg-amber px-3 text-sm font-semibold text-[color:var(--on-amber)] transition-colors hover:bg-(--amber-dim) hover:text-cream"
+                      >
+                        <span className="cta-shine-beam pointer-events-none absolute inset-0" />
+                        <span className="relative">Join free</span>
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </aside>
           </div>,
           document.body,
         )

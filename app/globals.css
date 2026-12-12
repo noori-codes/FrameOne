@@ -143,6 +143,10 @@ button:disabled {
   -webkit-backdrop-filter: blur(20px) saturate(1.15);
 }
 
+.mobile-tab-bar.glass-panel {
+  background: color-mix(in srgb, var(--background) 72%, transparent);
+}
+
 /* Header: a touch more frost so content softens behind the bar. */
 .site-header.glass-panel {
   background: color-mix(in srgb, var(--background) 52%, transparent);
