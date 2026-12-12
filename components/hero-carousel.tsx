@@ -289,7 +289,7 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
               ) : null}
             </p>
 
-            <p className="hero-line hero-line-4 mt-3 max-w-lg text-[15px] leading-relaxed text-cream/78 sm:mt-4 sm:line-clamp-3 sm:text-base sm:leading-7">
+            <p className="hero-line hero-line-4 mt-3 max-w-lg line-clamp-4 text-[15px] leading-relaxed text-cream/78 sm:mt-4 sm:line-clamp-3 sm:text-base sm:leading-7">
               {slide.overview}
             </p>
 

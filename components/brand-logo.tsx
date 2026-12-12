@@ -41,7 +41,7 @@ export function BrandLogo({
           className={cn(
             "inline-flex items-center font-semibold leading-none",
             size === "sm"
-              ? "font-body text-[15px] tracking-[0.02em] text-cream normal-case sm:font-marquee sm:text-[1.05em] sm:tracking-[0.14em] sm:text-[color:var(--amber)] sm:uppercase"
+              ? "font-body text-[15px] tracking-[0.02em] text-[#f32c40] normal-case sm:font-marquee sm:text-[1.05em] sm:tracking-[0.14em] sm:text-[color:var(--amber)] sm:uppercase"
               : "font-marquee text-[1.05em] tracking-[0.14em] text-[color:var(--amber)] uppercase",
             "translate-y-[0.06em]",
             word,
