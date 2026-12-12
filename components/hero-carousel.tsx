@@ -64,6 +64,7 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
   const [isPaused, setIsPaused] = useState(false);
   const count = slides.length;
   const slide = slides[index] ?? null;
+  const nextSlide = count > 1 ? slides[(index + 1) % count] : null;
 
   const trailerOpenRef = useRef(trailerOpen);
   const startedAtRef = useRef(0);
@@ -245,13 +246,27 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
               src={slide.backdropUrl}
               alt=""
               fill
-              preload={index === 0}
+              preload={index === 0 ? true : undefined}
+              loading={index === 0 ? undefined : "eager"}
+              fetchPriority={index === 0 ? undefined : "high"}
               sizes="(max-width: 768px) 100vw, 92vw"
               className="hero-backdrop object-cover object-[center_20%]"
             />
           ) : (
             <div className="absolute inset-0 bg-stage" />
           )}
+          {nextSlide?.backdropUrl ? (
+            <Image
+              key={`preload-${nextSlide.id}`}
+              src={nextSlide.backdropUrl}
+              alt=""
+              fill
+              loading="eager"
+              fetchPriority="low"
+              sizes="(max-width: 768px) 100vw, 92vw"
+              className="pointer-events-none absolute inset-0 object-cover opacity-0"
+            />
+          ) : null}
           <div className="absolute inset-0 bg-background/10" />
           <div className="absolute inset-0 bg-linear-to-t from-background via-background/45 to-transparent" />
           <div className="absolute inset-0 bg-linear-to-r from-background/90 via-background/45 to-transparent lg:via-background/30" />
