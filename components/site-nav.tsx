@@ -271,7 +271,7 @@ export function SiteNav({ user }: SiteNavProps) {
           onHome ? "fixed inset-x-0 top-0" : "sticky top-0",
         )}
       >
-        <div className="pointer-events-auto relative grid h-16 w-full grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 pt-[max(0.5rem,env(safe-area-inset-top))] sm:h-[4.25rem] sm:px-5 lg:px-6">
+        <div className="pointer-events-auto relative grid h-16 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 pt-[max(0.5rem,env(safe-area-inset-top))] sm:h-[4.25rem] sm:px-5 md:grid-cols-[1fr_auto_1fr] lg:px-6">
           <Link
             href="/"
             className={cn(

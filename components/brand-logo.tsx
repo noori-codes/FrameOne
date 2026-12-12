@@ -2,7 +2,7 @@ import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 const sizes = {
-  sm: { px: 32, className: "h-8 w-8", word: "h-8 text-xl" },
+  sm: { px: 32, className: "h-8 w-8", word: "h-8 text-[15px] sm:text-xl" },
   md: { px: 48, className: "h-12 w-12", word: "h-12 text-2xl" },
   lg: { px: 80, className: "h-20 w-20", word: "h-20 text-4xl" },
 } as const;
@@ -39,10 +39,11 @@ export function BrandLogo({
       {withWordmark ? (
         <span
           className={cn(
-            "inline-flex items-center font-marquee text-[1.05em] font-semibold leading-none tracking-[0.14em] uppercase",
-            "text-[color:var(--amber)]",
+            "inline-flex items-center font-semibold leading-none",
+            size === "sm"
+              ? "font-body text-[15px] tracking-[0.02em] text-cream normal-case sm:font-marquee sm:text-[1.05em] sm:tracking-[0.14em] sm:text-[color:var(--amber)] sm:uppercase"
+              : "font-marquee text-[1.05em] tracking-[0.14em] text-[color:var(--amber)] uppercase",
             "translate-y-[0.06em]",
-            "max-[380px]:hidden",
             word,
           )}
         >
