@@ -30,7 +30,7 @@ export type AuthFormState = {
   verifyEmail?: string;
 };
 
-function isPrismaDatabaseError(error: unknown) {
+function isPrismaDatabaseError(error: unknown): boolean {
   if (
     error instanceof Prisma.PrismaClientInitializationError ||
     error instanceof Prisma.PrismaClientKnownRequestError ||
