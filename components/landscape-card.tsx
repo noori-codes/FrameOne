@@ -3,9 +3,7 @@
 import { Star } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import type { MouseEvent } from "react";
 import { useState } from "react";
-import { useTitlePreviewOptional } from "@/components/title-preview-provider";
 import {
   backdropUrl,
   mediaPath,
@@ -26,7 +24,7 @@ type LandscapeCardProps = {
 };
 
 /**
- * Wide backdrop tile for spotlight rows — art + title; click opens preview.
+ * Wide backdrop tile for spotlight rows — art + title; click opens the detail page.
  */
 export function LandscapeCard({
   id,
@@ -38,7 +36,6 @@ export function LandscapeCard({
   mediaType = "movie",
   className,
 }: LandscapeCardProps) {
-  const preview = useTitlePreviewOptional();
   const src =
     backdropUrl(backdropPath, "w780") ?? posterUrl(posterPath, "w500");
   const [failed, setFailed] = useState(false);
@@ -46,26 +43,6 @@ export function LandscapeCard({
   const rating =
     voteAverage != null && voteAverage > 0 ? voteAverage.toFixed(1) : null;
   const detailHref = mediaPath(mediaType, id);
-
-  function onCardClick(event: MouseEvent<HTMLAnchorElement>) {
-    if (!preview) return;
-    if (
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey ||
-      event.button !== 0
-    ) {
-      return;
-    }
-    event.preventDefault();
-    preview.openPreview({
-      id,
-      mediaType,
-      title,
-      posterPath,
-    });
-  }
 
   return (
     <article
@@ -76,7 +53,6 @@ export function LandscapeCard({
     >
       <Link
         href={detailHref}
-        onClick={onCardClick}
         className="relative block aspect-video w-full"
         aria-label={title}
       >
