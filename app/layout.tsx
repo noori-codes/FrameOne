@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Big_Shoulders, Fraunces, Source_Sans_3 } from "next/font/google";
+import localFont from "next/font/local";
 import { Suspense } from "react";
 import { MobileTabBar } from "@/components/mobile-tab-bar";
 import { NavigationProgress } from "@/components/navigation-progress";
@@ -17,20 +17,21 @@ import "./globals.css";
  * - display (Fraunces) — section / page headlines (editorial contrast on cool chrome)
  * - body (Source Sans 3) — UI copy
  */
-const marquee = Big_Shoulders({
-  weight: ["600", "700"],
-  subsets: ["latin"],
+const marquee = localFont({
+  src: "./fonts/big-shoulders-latin.woff2",
+  weight: "600 700",
   variable: "--font-marquee",
 });
 
-const display = Fraunces({
-  weight: ["400", "600"],
-  subsets: ["latin"],
+const display = localFont({
+  src: "./fonts/fraunces-latin.woff2",
+  weight: "400 600",
   variable: "--font-display",
 });
 
-const body = Source_Sans_3({
-  subsets: ["latin"],
+const body = localFont({
+  src: "./fonts/source-sans-3-latin.woff2",
+  weight: "200 900",
   variable: "--font-body",
 });
 
