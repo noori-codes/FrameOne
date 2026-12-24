@@ -4,6 +4,9 @@ import {
   isBrowseKind,
 } from "@/lib/browse";
 
+const BROWSE_CACHE_CONTROL =
+  "public, s-maxage=240, stale-while-revalidate=60";
+
 type RouteContext = {
   params: Promise<{ kind: string }>;
 };
@@ -27,7 +30,9 @@ export async function GET(request: Request, context: RouteContext) {
 
   try {
     const data = await getBrowseMoviesPage(kind, page);
-    return NextResponse.json(data);
+    return NextResponse.json(data, {
+      headers: { "Cache-Control": BROWSE_CACHE_CONTROL },
+    });
   } catch (error) {
     console.error(`Failed to load ${kind} movies page ${page}:`, error);
     return NextResponse.json(

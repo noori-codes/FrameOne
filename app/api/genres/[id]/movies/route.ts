@@ -5,6 +5,9 @@ import {
   parseGenreSort,
 } from "@/lib/tmdb";
 
+const GENRE_CACHE_CONTROL =
+  "public, s-maxage=240, stale-while-revalidate=60";
+
 type RouteContext = {
   params: Promise<{ id: string }>;
 };
@@ -33,7 +36,9 @@ export async function GET(request: Request, context: RouteContext) {
 
   try {
     const data = await getMoviesByGenre(genreId, page, sort);
-    return NextResponse.json(data);
+    return NextResponse.json(data, {
+      headers: { "Cache-Control": GENRE_CACHE_CONTROL },
+    });
   } catch {
     return NextResponse.json(
       { error: "Failed to load movies" },
