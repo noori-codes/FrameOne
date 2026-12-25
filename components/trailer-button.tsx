@@ -1,6 +1,6 @@
 "use client";
 
-import { Play, X } from "lucide-react";
+import { ExternalLink, Play, X } from "lucide-react";
 import {
   useEffect,
   useId,
@@ -13,6 +13,10 @@ import { cn } from "@/lib/utils";
 
 function youtubeEmbedUrl(key: string) {
   return `https://www.youtube.com/embed/${key}?autoplay=1&rel=0`;
+}
+
+function youtubeWatchUrl(key: string) {
+  return `https://www.youtube.com/watch?v=${encodeURIComponent(key)}`;
 }
 
 function subscribeMounted() {
@@ -153,6 +157,17 @@ export function TrailerButton({
                       <span className="text-cream/45"> · Trailer</span>
                     </p>
                   </div>
+                  <a
+                    href={youtubeWatchUrl(resolvedYoutubeKey!)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Open ${title} trailer on YouTube in a new tab`}
+                    className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border border-cream/20 px-3 text-xs font-medium text-cream/75 transition-colors hover:border-cream/40 hover:text-cream"
+                  >
+                    <ExternalLink className="size-3.5" aria-hidden />
+                    <span className="hidden sm:inline">Open on YouTube</span>
+                    <span className="sm:hidden">YouTube</span>
+                  </a>
                   <button
                     ref={closeRef}
                     type="button"
